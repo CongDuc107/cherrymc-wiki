@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CherryMC Network Wiki — v0.85</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef2ff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --glass: rgba(255, 255, 255, 0.56);
+    --glass-strong: rgba(255, 255, 255, 0.72);
+    --glass-edge: rgba(255, 255, 255, 0.85);
+    --glass-shadow: 0 10px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --accent: #ec4899;
+    --accent-2: #8b5cf6;
+    --accent-soft: rgba(236, 72, 153, 0.12);
+    --line: rgba(15, 23, 42, 0.09);
+    --danger-bg: rgba(254, 226, 226, 0.72);
+    --danger-line: rgba(248, 113, 113, 0.45);
+    --danger-ink: #991b1b;
+    --amber-bg: rgba(254, 243, 199, 0.72);
+    --amber-line: rgba(251, 191, 36, 0.45);
+    --amber-ink: #92400e;
+    --radius: 20px;
+  }
+  [data-theme="dark"] {
+    --bg: #070b14;
+    --ink: #f8fafc;
+    --ink-muted: #cbd5e1;
+    --glass: rgba(17, 24, 39, 0.52);
+    --glass-strong: rgba(17, 24, 39, 0.72);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    --accent: #f472b6;
+    --accent-2: #a78bfa;
+    --accent-soft: rgba(244, 114, 182, 0.16);
+    --line: rgba(255, 255, 255, 0.10);
+    --danger-bg: rgba(127, 29, 29, 0.42);
+    --danger-line: rgba(248, 113, 113, 0.45);
+    --danger-ink: #fecaca;
+    --amber-bg: rgba(120, 53, 15, 0.42);
+    --amber-line: rgba(251, 191, 36, 0.45);
+    --amber-ink: #fde68a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Liquid ambient blobs */
+  .bg-blobs {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(85px);
+    opacity: 0.55;
+  }
+  .b1 { width: 460px; height: 460px; background: #f472b6; top: -120px; left: -80px; }
+  .b2 { width: 520px; height: 520px; background: #818cf8; top: 10%; right: -120px; }
+  .b3 { width: 480px; height: 480px; background: #38bdf8; bottom: -140px; left: 28%; opacity: 0.42; }
+  [data-theme="dark"] .blob { opacity: 0.32; }
+
+  /* Floating Liquid Glass Header */
+  .header {
+    position: sticky;
+    top: 12px;
+    z-index: 60;
+    margin: 12px 18px 0;
+    height: 62px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .brand-orb {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.55);
+  }
+  .ver-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--glass-edge);
+    font-weight: 600;
+  }
+  .toolbar { display: flex; align-items: center; gap: 10px; }
+  .search {
+    width: 250px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass);
+    color: var(--ink);
+    font-size: 13px;
+    outline: none;
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .search::placeholder { color: var(--ink-muted); }
+  .search:focus { border-color: var(--accent); }
+
+  .lang-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: background 0.15s ease, transform 0.15s ease;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .lang-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .live-clock {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .theme-btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.3);
+    transition: transform 0.15s ease;
+  }
+  .theme-btn:hover { transform: translateY(-1px); }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 20px;
+    max-width: 1480px;
+    margin: 18px auto 0;
+    padding: 0 18px 48px;
+  }
+  .drawer {
+    position: sticky;
+    top: 90px;
+    height: calc(100vh - 108px);
+    overflow-y: auto;
+    padding: 16px 12px 32px;
+    border-radius: var(--radius);
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+  }
+  .drawer-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-muted);
+    padding: 4px 10px 10px;
+  }
+  .nav-link {
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 12.5px;
+    align-items: baseline;
+    transition: background 0.15s ease;
+  }
+  .nav-link:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .nav-l1 { font-weight: 700; margin-top: 6px; }
+  .nav-l2 { padding-left: 22px; color: var(--ink-muted); font-size: 12px; }
+  .nav-l3 { padding-left: 34px; color: var(--ink-muted); font-size: 11.5px; }
+  .nav-num {
+    font-family: "JetBrains Mono", monospace;
+    color: var(--accent);
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+
+  .main { min-width: 0; }
+  .hero {
+    border-radius: 26px;
+    padding: 28px 32px;
+    margin-bottom: 22px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+  }
+  .hero-kicker {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .hero-sub { color: var(--ink-muted); font-size: 14px; }
+  .hero-sub code {
+    font-family: "JetBrains Mono", monospace;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-edge);
+  }
+
+  .heading {
+    scroll-margin-top: 96px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 30px 0 12px;
+  }
+  .heading.level-1 {
+    font-size: 20px;
+    font-weight: 800;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .heading.level-2 { font-size: 16px; font-weight: 700; margin-top: 22px; }
+  .heading.level-3 { font-size: 14.5px; font-weight: 700; color: var(--ink-muted); }
+  .h-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--glass-edge);
+  }
+  .para { color: var(--ink-muted); margin: 8px 0 14px; font-size: 14px; }
+
+  .step-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+    border-radius: 16px;
+    padding: 13px 16px;
+    margin: 9px 0;
+    font-size: 14px;
+  }
+  .step-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .notice {
+    border-radius: 16px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1px solid;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .notice-danger { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger-ink); }
+  .notice-amber { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber-ink); }
+
+  .table-card {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+    margin: 10px 0 22px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    background: var(--accent-soft);
+    text-align: left;
+    padding: 11px 14px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:hover { background: var(--accent-soft); }
+  tr:last-child td { border-bottom: none; }
+
+  .foot {
+    margin-top: 36px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-edge);
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 12px;
+  }
+
+  .event-card {
+    border-radius: 22px;
+    padding: 18px 22px;
+    margin: 0 0 22px;
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.16), rgba(139, 92, 246, 0.14)), var(--glass-strong);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+  }
+  .event-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .event-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .event-badge {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-weight: 700;
+  }
+  .event-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .event-item {
+    border-radius: 16px;
+    padding: 14px 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+  }
+  .event-item-label {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .event-item-meta {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-family: "JetBrains Mono", monospace;
+  }
+  @media (max-width: 900px) {
+    .event-grid { grid-template-columns: 1fr; }
+  }
+
+  .hide { display: none !important; }
+
+  @media (max-width: 900px) {
+    .header { border-radius: 18px; margin: 8px 10px 0; padding: 0 12px; }
+    .shell { grid-template-columns: 1fr; padding: 0 10px 40px; }
+    .drawer { position: static; height: auto; max-height: 280px; }
+    .search { width: 145px; }
+  }
+
+  /* Hamburger Menu Button & Collapsible Drawer */
+  .menu-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    backdrop-filter: blur(14px);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .menu-btn:hover {
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+  }
+  .menu-btn span {
+    display: block;
+    width: 17px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  body.nav-collapsed .shell {
+    grid-template-columns: 1fr;
+  }
+  body.nav-collapsed .drawer {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      max-height: 100vh;
+      width: min(310px, 84vw);
+      z-index: 80;
+      border-radius: 0 22px 22px 0;
+      transform: translateX(-105%);
+      transition: transform 0.25s ease;
+      display: block !important;
+    }
+    body.nav-open .drawer {
+      transform: translateX(0);
+    }
+    body.nav-open .drawer-backdrop {
+      display: block;
+    }
+  }
+
+
+  /* v0.86 Mobile & WebView Layout Fixes */
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .header {
+    box-sizing: border-box;
+    max-width: calc(100% - 24px);
+  }
+  .toolbar {
+    min-width: 0;
+  }
+  .search {
+    min-width: 0;
+    flex: 1 1 140px;
+  }
+  .theme-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .hero, .event-card, .table-card, .step-item, .notice {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 900px) {
+    .header {
+      position: sticky;
+      top: 8px;
+      height: auto;
+      min-height: 54px;
+      margin: 8px 10px 0;
+      padding: 8px 10px;
+      border-radius: 18px;
+      max-width: calc(100% - 20px);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .brand {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 14px;
+      gap: 8px;
+    }
+    .brand > span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-btn {
+      width: 34px;
+      height: 34px;
+      gap: 4px;
+    }
+    .toolbar {
+      width: 100%;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .search {
+      width: auto;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+    .live-clock {
+      font-size: 10.5px;
+      padding: 5px 8px;
+      flex-shrink: 0;
+    }
+    .theme-btn {
+      padding: 7px 10px;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+    .shell {
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+      max-width: 100%;
+      padding: 0 10px 40px;
+      margin-top: 12px;
+      gap: 12px;
+    }
+    .hero {
+      padding: 18px 16px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: 20px;
+    }
+    .event-card {
+      padding: 14px 16px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: min(300px, 84vw);
+      z-index: 80;
+      border-radius: 0 22px 22px 0;
+      transform: translateX(-105%);
+      transition: transform 0.25s ease;
+      display: block !important;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    body.nav-open .drawer {
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+    body.nav-open .drawer-backdrop {
+      display: block;
+    }
+    table {
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 8px 10px;
+    }
+  }
+
+
+  .music-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  .music-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .music-select {
+    max-width: 140px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-strong);
+    color: var(--ink);
+    font-size: 11.5px;
+    outline: none;
+  }
+  @media (max-width: 900px) {
+    .music-bar { display: none; }
+  }
+
+</style>
+</head>
+<body>
+  <div class="bg-blobs">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <header class="header">
+    <div class="brand">
+      <button id="menuToggle" class="menu-btn" type="button" aria-label="Mở/đóng menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="brand-orb"></span>
+      <span>CherryMC Wiki</span>
+    </div>
+    <div class="toolbar">
+      <input id="q" class="search" type="search" placeholder="Tìm nhanh lệnh, boss, warp..." />
+      <span id="liveClock" class="live-clock" title="Giờ Việt Nam (GMT+7)">--:--:--</span>
+      <div class="music-bar" title="Nhạc nền C418 Minecraft (Web Audio Synth)">
+        <button id="musicToggle" class="music-btn" type="button">Nhạc: Tắt</button>
+        <select id="musicTrack" class="music-select" aria-label="Chọn nhạc C418">
+          <option value="subwoofer">Subwoofer Lullaby</option>
+          <option value="sweden">Sweden</option>
+          <option value="mice">Mice on Venus</option>
+          <option value="wet">Wet Hands</option>
+        </select>
+      </div>
+      <button id="themeToggle" class="theme-btn" type="button">Giao diện: Sáng</button>
+    </div>
+  </header>
+  <div class="shell">
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside class="drawer">
+      <div class="drawer-title">Mục lục (59 mục)</div>
+      <a class="nav-link nav-l1 nav-event" href="#sec-events"><span class="nav-num">★</span><span class="nav-text">SỰ KIỆN NỔI BẬT</span></a>
+<a class="nav-link nav-l1" href="#sec-1-1"><span class="nav-num">1</span><span class="nav-text">THÔNG TIN KẾT NỐI &amp; CỘNG ĐỒNG</span></a>
+<a class="nav-link nav-l1" href="#sec-2-2"><span class="nav-num">2</span><span class="nav-text">CHẾ ĐỘ CHƠI CHÍNH</span></a>
+<a class="nav-link nav-l1" href="#sec-3-3"><span class="nav-num">3</span><span class="nav-text">HƯỚNG DẪN TÂN THỦ (BẮT ĐẦU TRONG 5 PHÚT)</span></a>
+<a class="nav-link nav-l1" href="#sec-4-9"><span class="nav-num">4</span><span class="nav-text">DANH SÁCH TOÀN BỘ LỆNH</span></a>
+<a class="nav-link nav-l2" href="#sec-4-1-10"><span class="nav-num">4.1</span><span class="nav-text">Lệnh Cơ Bản &amp; Dịch Chuyển</span></a>
+<a class="nav-link nav-l2" href="#sec-4-2-11"><span class="nav-num">4.2</span><span class="nav-text">Giao Tiếp &amp; Tiện Ích</span></a>
+<a class="nav-link nav-l1" href="#sec-5-12"><span class="nav-num">5</span><span class="nav-text">CÁCH KIẾM TIỀN</span></a>
+<a class="nav-link nav-l1" href="#sec-6-13"><span class="nav-num">6</span><span class="nav-text">DANH SÁCH TOÀN BỘ KHU VỰC (/warp &lt;tên&gt;)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-1-14"><span class="nav-num">6.1</span><span class="nav-text">Khu vực cơ bản, tiện ích &amp; cộng đồng</span></a>
+<a class="nav-link nav-l2" href="#sec-6-2-15"><span class="nav-num">6.2</span><span class="nav-text">Khu vực PvP &amp; Bang hội</span></a>
+<a class="nav-link nav-l2" href="#sec-6-3-16"><span class="nav-num">6.3</span><span class="nav-text">Khu vực Phó bản (Dungeon) &amp; Boss</span></a>
+<a class="nav-link nav-l2" href="#sec-6-4-17"><span class="nav-num">6.4</span><span class="nav-text">Bảng Quy Đổi Tại Khu Giao Dịch (/warp trade)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-4b-18"><span class="nav-num">6.4b</span><span class="nav-text">Trade Mảnh Khoáng Sản (/warp trade)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-5-19"><span class="nav-num">6.5</span><span class="nav-text">Lộ Trình Nâng Cấp &amp; Đổi Đồ Theo Mảnh (/warp trade)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-6-20"><span class="nav-num">6.6</span><span class="nav-text">Lộ Trình Nâng Cấp Kiếm Siêu Phù Thủy (SPT V1 – V5)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-7-21"><span class="nav-num">6.7</span><span class="nav-text">Lộ Trình Nâng Cấp Kiếm Ma Bí Ngô (V1 – V5)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-8-22"><span class="nav-num">6.8</span><span class="nav-text">Lộ Trình Nâng Cấp Kiếm Thủ Thư (V1 – V5)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-9-23"><span class="nav-num">6.9</span><span class="nav-text">Lộ Trình Nâng Cấp Kiếm Vua Hợi (I – VII)</span></a>
+<a class="nav-link nav-l2" href="#sec-6-10-24"><span class="nav-num">6.10</span><span class="nav-text">Lộ Trình Nâng Cấp Kiếm Chiến Sĩ ([1] – [5])</span></a>
+<a class="nav-link nav-l2" href="#sec-6-11-25"><span class="nav-num">6.11</span><span class="nav-text">Nâng Cấp Rìu &amp; Bộ Giáp Chiến Sĩ</span></a>
+<a class="nav-link nav-l1" href="#sec-7-26"><span class="nav-num">7</span><span class="nav-text">CHI TIẾT CÁC PHÓ BẢN (DUNGEON) &amp; BOSS</span></a>
+<a class="nav-link nav-l2" href="#sec-7-1-27"><span class="nav-num">7.1</span><span class="nav-text">Phó bản (Dungeon)</span></a>
+<a class="nav-link nav-l2" href="#sec-7-2-28"><span class="nav-num">7.2</span><span class="nav-text">Hệ Thống Boss</span></a>
+<a class="nav-link nav-l2" href="#sec-7-3-29"><span class="nav-num">7.3</span><span class="nav-text">Trade Mảnh Điểm Danh (/diemdanh)</span></a>
+<a class="nav-link nav-l2" href="#sec-7-4-30"><span class="nav-num">7.4</span><span class="nav-text">Đồ Công Việc (/quest)</span></a>
+<a class="nav-link nav-l2" href="#sec-7-5-31"><span class="nav-num">7.5</span><span class="nav-text">Danh Sách Nhiệm Vụ (/quest hoặc /q)</span></a>
+<a class="nav-link nav-l2" href="#sec-7-6-32"><span class="nav-num">7.6</span><span class="nav-text">Trade Mảnh Việt Nam → Đồ Tự Hào VN</span></a>
+<a class="nav-link nav-l1" href="#sec-8-33"><span class="nav-num">8</span><span class="nav-text">KHU VỰC AFK (/warp afk)</span></a>
+<a class="nav-link nav-l2" href="#sec-8-1-34"><span class="nav-num">8.1</span><span class="nav-text">Bảng Quy Đổi Mảnh Tại Khu AFK</span></a>
+<a class="nav-link nav-l1" href="#sec-9-35"><span class="nav-num">9</span><span class="nav-text">HỆ THỐNG TOP (/warp top)</span></a>
+<a class="nav-link nav-l2" href="#sec-9-1-36"><span class="nav-num">9.1</span><span class="nav-text">Phân Loại Các Bảng Xếp Hạng</span></a>
+<a class="nav-link nav-l2" href="#sec-9-2-37"><span class="nav-num">9.2</span><span class="nav-text">Cơ Chế Phần Thưởng Hàng Tuần</span></a>
+<a class="nav-link nav-l2" href="#sec-9-3-38"><span class="nav-num">9.3</span><span class="nav-text">Bảng Trade Mảnh Top (Key Lucky, Key Xếp Hạng &amp; Đồ Vui Vẻ)</span></a>
+<a class="nav-link nav-l2" href="#sec-9-4-39"><span class="nav-num">9.4</span><span class="nav-text">Trade Key Binh Sĩ &amp; Nguồn Mảnh Binh Sĩ</span></a>
+<a class="nav-link nav-l2" href="#sec-9-5-40"><span class="nav-num">9.5</span><span class="nav-text">Khối Tự Nhiên &amp; Bảng Trade</span></a>
+<a class="nav-link nav-l2" href="#sec-9-6-41"><span class="nav-num">9.6</span><span class="nav-text">Trade Mảnh Mía Đường</span></a>
+<a class="nav-link nav-l2" href="#sec-9-7-42"><span class="nav-num">9.7</span><span class="nav-text">Trade Mật Ong &amp; Set Chú Ong Dễ Thương</span></a>
+<a class="nav-link nav-l2" href="#sec-9-8-43"><span class="nav-num">9.8</span><span class="nav-text">Trade Mảnh Quái Thú</span></a>
+<a class="nav-link nav-l1" href="#sec-10-44"><span class="nav-num">10</span><span class="nav-text">KHU VỰC MỞ HÒM / VÒNG QUAY (/warp crates)</span></a>
+<a class="nav-link nav-l1" href="#sec-11-45"><span class="nav-num">11</span><span class="nav-text">THÔNG TIN VỀ DONATE SERVER (/warp donate, /shopkey &amp; /xemvip)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-1-46"><span class="nav-num">11.1</span><span class="nav-text">Bảng Giá Vật Phẩm Tại NPC Donate / /shopkey</span></a>
+<a class="nav-link nav-l2" href="#sec-11-2-47"><span class="nav-num">11.2</span><span class="nav-text">Danh Sách Key Tại Mục Donate (/shopkey)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-3-48"><span class="nav-num">11.3</span><span class="nav-text">Top Donate Tuần (Phần thưởng Tuần 2 tháng 12/2026)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-4-49"><span class="nav-num">11.4</span><span class="nav-text">Top Donate Tháng (Phần thưởng tháng 12/2026)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-5-50"><span class="nav-num">11.5</span><span class="nav-text">Phần Thưởng Nạp Cộng Dồn (Tính từ 1/12/2026)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-6-51"><span class="nav-num">11.6</span><span class="nav-text">Hệ Thống VIP (/xemvip — 10 Cấp VIP)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-7-52"><span class="nav-num">11.7</span><span class="nav-text">NPC Set Hoàng Gia (/warp donate)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-8-53"><span class="nav-num">11.8</span><span class="nav-text">NPC Hàn Băng (/warp donate)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-9-54"><span class="nav-num">11.9</span><span class="nav-text">NPC Vũ Khí Donate (/warp donate)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-10-55"><span class="nav-num">11.10</span><span class="nav-text">NPC Công Cụ Donate (/warp donate)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-11-56"><span class="nav-num">11.11</span><span class="nav-text">NPC Công Cụ Donate (Tiếp theo — /warp donate)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-12-57"><span class="nav-num">11.12</span><span class="nav-text">Hòm &amp; Vòng Quay Tại Khu Donate (/warp donate)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-13-58"><span class="nav-num">11.13</span><span class="nav-text">Custom Enchantment (/Ce)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-14-59"><span class="nav-num">11.14</span><span class="nav-text">Hệ Thống Rank &amp; Giá Rank (/Rank, /shoprank)</span></a>
+<a class="nav-link nav-l2" href="#sec-11-15-60"><span class="nav-num">11.15</span><span class="nav-text">Cửa Hàng Buff (/shopbuff)</span></a>
+<a class="nav-link nav-l1" href="#sec-12-61"><span class="nav-num">12</span><span class="nav-text">NỘI QUY &amp; LUẬT MÁY CHỦ (cập nhật 26/5)</span></a>
+<a class="nav-link nav-l2" href="#sec-12-1-62"><span class="nav-num">12.1</span><span class="nav-text">Luật xã hội</span></a>
+<a class="nav-link nav-l2" href="#sec-12-2-63"><span class="nav-num">12.2</span><span class="nav-text">Luật server</span></a>
+<a class="nav-link nav-l2" href="#sec-12-3-64"><span class="nav-num">12.3</span><span class="nav-text">Lưu ý khác</span></a>
+    </aside>
+    <main class="main">
+      <section class="hero"><div class="hero-kicker">CherryMC Network • Survival Chill 1.21.11</div><div class="hero-title">Wiki chính thức: CherryMC Network</div><div class="hero-sub">Lệnh • Warp • Phó bản • Boss • AFK • Top • Vòng quay • Donate • VIP &amp; Luật • IP: <code>cherrymc.asia</code></div></section>
+<div class="event-card" id="mobileMusicCard" style="padding:12px 16px;margin-bottom:14px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    <span style="font-size:13px;font-weight:700;">🎵 Nhạc nền C418 Minecraft</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="musicToggleMob" class="music-btn" type="button">Nhạc: Tắt</button>
+      <select id="musicTrackMob" class="music-select" aria-label="Chọn nhạc C418">
+        <option value="subwoofer">Subwoofer Lullaby</option>
+        <option value="sweden">Sweden</option>
+        <option value="mice">Mice on Venus</option>
+        <option value="wet">Wet Hands</option>
+      </select>
+    </div>
+  </div>
+</div>
+<section id="sec-events" class="event-card">
+  <div class="event-head">
+    <div class="event-title"><span>SỰ KIỆN ĐANG DIỄN RA</span></div>
+    <span class="event-badge">HOT • THÁNG 12/2026</span>
+  </div>
+  <div class="event-grid">
+    <div class="event-item">
+      <div class="event-item-label">Ưu đãi donate lên tới 500%</div>
+      <div class="event-item-meta">Kết thúc: 25/12</div>
+    </div>
+    <div class="event-item">
+      <div class="event-item-label">Sự kiện Giáng Sinh</div>
+      <div class="event-item-meta">Kết thúc: 26/12</div>
+    </div>
+    <div class="event-item">
+      <div class="event-item-label">Battle Pass: Season VI: Khúc Ca Băng Giá</div>
+      <div class="event-item-meta">Kết thúc: 15/01/2027</div>
+    </div>
+  </div>
+</section>
+<p class="para">Chào mừng bạn đến với CherryMC Network – máy chủ Minecraft Survival Chill nơi thư giãn, sáng tạo và phiêu lưu kết nối cộng đồng. Tài liệu này tổng hợp đầy đủ thông tin kết nối, hướng dẫn tân thủ, toàn bộ lệnh, 24 khu vực Warp, chi tiết các phó bản (Dungeon), hệ thống Boss, khu vực AFK, bảng xếp hạng Top, hệ thống Vòng quay (/warp crates), thông tin Donate / /xemvip / /shopkey và nội quy máy chủ.</p><h2 id="sec-1-1" class="heading level-1"><span class="h-num">1</span><span>THÔNG TIN KẾT NỐI &amp; CỘNG ĐỒNG</span></h2><div class="table-card"><table><thead><tr><th>Hạng mục</th><th>Thông tin</th></tr></thead><tbody><tr><td>Java Edition (PC)</td><td>cherrymc.asia (IP phụ: cherrymc.id.vn) — Port: 25565</td></tr><tr><td>Bedrock / PE (Điện thoại)</td><td>cherrymc.asia — Port: 19132</td></tr><tr><td>Phiên bản hỗ trợ</td><td>1.21.11 (hỗ trợ cả PC &amp; PE crossplay)</td></tr><tr><td>Discord chính thức</td><td>discord.gg/Tk4NEyM9rB</td></tr><tr><td>Facebook Group</td><td>https://www.facebook.com/share/g/18Sr6fc8R4/</td></tr><tr><td>Link Vote 1 (VoxelRank)</td><td>https://voxelrank.com/vote/2280-cherrymcasia-minecraft-server</td></tr><tr><td>Link Vote 2 (TopMCServers)</td><td>https://topminecraftservers.org/vote/43466</td></tr><tr><td>Link Vote 3 (Minecraft-MP)</td><td>https://minecraft-mp.com/server/349732/vote/</td></tr></tbody></table></div><h2 id="sec-2-2" class="heading level-1"><span class="h-num">2</span><span>CHẾ ĐỘ CHƠI CHÍNH</span></h2><div class="table-card"><table><thead><tr><th>Chế độ</th><th>Mô tả lối chơi</th></tr></thead><tbody><tr><td>Survival Chill</td><td>Sinh tồn thư giãn, thỏa sức sáng tạo và xây dựng ngôi nhà mơ ước theo phong cách riêng. Tích hợp hệ thống bảo vệ đất (GriefPrevention), kinh tế, câu cá, khu AFK, phó bản (Dungeon), Boss, Battle Pass theo tháng, đua Top hàng tuần, vòng quay gacha và sự kiện cộng đồng.</td></tr></tbody></table></div><h2 id="sec-3-3" class="heading level-1"><span class="h-num">3</span><span>HƯỚNG DẪN TÂN THỦ (BẮT ĐẦU TRONG 5 PHÚT)</span></h2><div id="sec-step-4" class="step-item"><div class="step-badge">1</div><div class="step-body">Đăng ký / Đăng nhập tài khoản: Lần đầu vào server gõ /register &lt;mật_khẩu&gt; &lt;nhập_lại_mật_khẩu&gt;. Những lần sau gõ /login &lt;mật_khẩu&gt;. Khuyến khích liên kết thêm email để dễ xử lý khi quên mật khẩu.</div></div><div id="sec-step-5" class="step-item"><div class="step-badge">2</div><div class="step-body">Vào thế giới Survival Chill: Sau khi đăng nhập, vào khu vực sinh tồn qua NPC tại sảnh chính hoặc gõ /warp world.</div></div><div id="sec-step-6" class="step-item"><div class="step-badge">3</div><div class="step-body">Nhận quà tân thủ: Gõ /kit và chọn gói đồ cơ bản.</div></div><div id="sec-step-7" class="step-item"><div class="step-badge">4</div><div class="step-body">Đi farm tài nguyên / xây nhà: Gõ /rtp (hoặc ) để dịch chuyển ngẫu nhiên ra vùng đất trống và dùng Xẻng vàng (Golden Shovel) để khoanh vùng bảo vệ đất (claim).</div></div><div id="sec-step-8" class="step-item"><div class="step-badge">5</div><div class="step-body">Đặt điểm về nhà: Đứng tại căn cứ và gõ /sethome &lt;tên&gt; để sau này gõ /home &lt;tên&gt; quay về bất cứ lúc nào.</div></div><h2 id="sec-4-9" class="heading level-1"><span class="h-num">4</span><span>DANH SÁCH TOÀN BỘ LỆNH</span></h2><h3 id="sec-4-1-10" class="heading level-2"><span class="h-num">4.1</span><span>Lệnh Cơ Bản &amp; Dịch Chuyển</span></h3><div class="table-card"><table><thead><tr><th>Lệnh</th><th>Công dụng</th></tr></thead><tbody><tr><td>/spawn</td><td>Quay về khu vực trung tâm (Spawn).</td></tr><tr><td>/warp [tên]</td><td>Mở danh sách hoặc dịch chuyển đến các khu vực (Shop, PvP, Crate, Dungeon...).</td></tr><tr><td>/warpdg</td><td>Mở giao diện chọn phó bản (Dungeon) mà bạn mong muốn.</td></tr><tr><td>/khuvuc</td><td>Mở và chọn khu vực.</td></tr><tr><td>/rtp</td><td>Dịch chuyển ngẫu nhiên đến một vị trí trên bản đồ sinh tồn.</td></tr><tr><td>/sethome [tên]</td><td>Lưu vị trí hiện tại làm điểm về nhà.</td></tr><tr><td>/home [tên]</td><td>Dịch chuyển về nhà đã lưu.</td></tr><tr><td>/delhome [tên]</td><td>Xóa điểm về nhà.</td></tr><tr><td>/tpa &lt;tên&gt;</td><td>Gửi yêu cầu dịch chuyển đến chỗ người chơi khác.</td></tr><tr><td>/tpahere &lt;tên&gt;</td><td>Mời người chơi khác dịch chuyển đến chỗ bạn.</td></tr><tr><td>/tpaccept / /tpdeny</td><td>Chấp nhận hoặc từ chối yêu cầu dịch chuyển.</td></tr><tr><td>/back</td><td>Quay lại vị trí trước đó (hoặc chỗ vừa tử vong).</td></tr><tr><td>/kit</td><td>Mở danh sách gói quà có thể nhận.</td></tr></tbody></table></div><h3 id="sec-4-2-11" class="heading level-2"><span class="h-num">4.2</span><span>Giao Tiếp &amp; Tiện Ích</span></h3><div class="table-card"><table><thead><tr><th>Lệnh</th><th>Công dụng</th></tr></thead><tbody><tr><td>/msg &lt;tên&gt; &lt;nội_dung&gt;</td><td>Nhắn tin riêng cho một người chơi.</td></tr><tr><td>/r &lt;nội_dung&gt;</td><td>Trả lời nhanh tin nhắn riêng gần nhất.</td></tr><tr><td>/ignore &lt;tên&gt;</td><td>Chặn tin nhắn từ một người chơi.</td></tr><tr><td>/list</td><td>Xem danh sách người chơi đang online.</td></tr><tr><td>/vote</td><td>Lấy link vote ủng hộ server nhận thưởng (xem 3 link ở mục 1 &amp; mục 9).</td></tr><tr><td>/discord</td><td>Lấy link tham gia Discord chính thức.</td></tr><tr><td>/Ce</td><td>Mở Custom Enchantment (5 loại: Simple 5k xp, Unique 12.5k xp, Elite 19.5k xp, Ultimate 27.5k xp, Legendary 45k xp; Fabled lấy ở /warp donate).</td></tr><tr><td>/Skill</td><td>Xem kỹ năng.</td></tr><tr><td>/Rank / /shoprank</td><td>Xem Rank và giá Rank (từ Legend cần mua Plus; mở Mythic cần có Legend).</td></tr><tr><td>/fly</td><td>Bay trên thế giới (chỉ dùng khi có rank MYTHIC, nhận kit bay hoặc mua trong /shopbuff).</td></tr><tr><td>/shopbuff</td><td>Cửa hàng buff: quyền dùng đồ donate, /fly, /fix, Veinminer (xem mục 11.15).</td></tr><tr><td>/wb</td><td>Mở bàn chế tạo ảo (chỉ khả dụng từ rank LEGENDARY trở lên).</td></tr><tr><td>/Ec</td><td>Mở Ender Chest ảo (chỉ khả dụng từ rank LEGENDARY trở lên).</td></tr><tr><td>/reg</td><td>Đăng ký tài khoản (tương đương /register).</td></tr><tr><td>/log, /dn</td><td>Đăng nhập tài khoản (tương đương /login).</td></tr><tr><td>/chondiachi</td><td>Cập nhật địa chỉ.</td></tr><tr><td>/tags</td><td>Chọn tag.</td></tr><tr><td>[i]</td><td>Show vật phẩm đang cầm lên khung chat.</td></tr><tr><td>[inv]</td><td>Show túi đồ lên khung chat.</td></tr><tr><td>[m], [money], [bal]</td><td>Show số tiền hiện có lên khung chat.</td></tr><tr><td>[pos]</td><td>Show tọa độ hiện tại lên khung chat.</td></tr><tr><td>[ping]</td><td>Show ping lên khung chat.</td></tr><tr><td>[ender]</td><td>Show rương Ender lên khung chat.</td></tr></tbody></table></div><h2 id="sec-5-12" class="heading level-1"><span class="h-num">5</span><span>CÁCH KIẾM TIỀN</span></h2><div class="table-card"><table><thead><tr><th>Hình thức</th><th>Mô tả / Cách thực hiện</th></tr></thead><tbody><tr><td>1. Làm /quest</td><td>Hoàn thành nhiệm vụ hệ thống để nhận tiền và phần thưởng hỗ trợ.</td></tr><tr><td>2. /diemdanh</td><td>Điểm danh hằng ngày để nhận tiền/quà duy trì đều đặn.</td></tr><tr><td>3. /kit</td><td>Nhận các gói quà khả dụng theo chu kỳ của máy chủ.</td></tr><tr><td>4. /congviec</td><td>Tham gia nghề/công việc để cày tiền ổn định.</td></tr><tr><td>5. Bán đồ lên /ah</td><td>Đăng bán vật phẩm lên chợ đấu giá người chơi và chờ có người mua.</td></tr><tr><td>6. Trả lời câu hỏi trên khung chat</td><td>Trả lời câu hỏi trên khung chat nhanh nhất để nhận thưởng.</td></tr></tbody></table></div><h2 id="sec-6-13" class="heading level-1"><span class="h-num">6</span><span>DANH SÁCH TOÀN BỘ KHU VỰC (/warp &lt;tên&gt;)</span></h2><h3 id="sec-6-1-14" class="heading level-2"><span class="h-num">6.1</span><span>Khu vực cơ bản, tiện ích &amp; cộng đồng</span></h3><div class="table-card"><table><thead><tr><th>Lệnh Warp</th><th>Công dụng / Khu vực</th></tr></thead><tbody><tr><td>/warp spawn</td><td>Điểm trung tâm (Spawn) của máy chủ.</td></tr><tr><td>/warp world</td><td>Thế giới sinh tồn chính.</td></tr><tr><td>/warp afk</td><td>Khu vực treo máy (AFK) nhận thưởng.</td></tr><tr><td>/warp cauca</td><td>Khu vực câu cá giải trí / cày tài nguyên.</td></tr><tr><td>/warp trade</td><td>Khu vực giao dịch, trao đổi vật phẩm giữa người chơi.</td></tr><tr><td>/warp donate</td><td>Khu vực xem thông tin ủng hộ / mua Rank, gói vật phẩm, mở shop donate.</td></tr><tr><td>/warp top</td><td>Khu vực xem bảng xếp hạng toàn server.</td></tr><tr><td>/warp key (quayhom / crates / gacha)</td><td>Khu vực mở hòm (quay hòm / gacha) bằng chìa khóa.</td></tr></tbody></table></div><h3 id="sec-6-2-15" class="heading level-2"><span class="h-num">6.2</span><span>Khu vực PvP &amp; Bang hội</span></h3><div class="table-card"><table><thead><tr><th>Lệnh Warp</th><th>Công dụng / Khu vực</th></tr></thead><tbody><tr><td>/warp pvp</td><td>Đấu trường PvP 1.</td></tr><tr><td>/warp pvp2</td><td>Đấu trường PvP 2.</td></tr><tr><td>/warp banghoichien</td><td>Khu vực diễn ra sự kiện Bang hội chiến.</td></tr></tbody></table></div><h3 id="sec-6-3-16" class="heading level-2"><span class="h-num">6.3</span><span>Khu vực Phó bản (Dungeon) &amp; Boss</span></h3><div class="table-card"><table><thead><tr><th>Lệnh Warp</th><th>Chủ đề / Khu vực</th></tr></thead><tbody><tr><td>/warp royalboss</td><td>Khu vực săn Boss Hoàng Gia (Royal Boss).</td></tr><tr><td>/warpdg</td><td>Mở giao diện chọn phó bản (Dungeon) mà bạn mong muốn.</td></tr><tr><td>/warp bingodg</td><td>Phó bản Bingo (bingodg).</td></tr><tr><td>/warp bookdg</td><td>Phó bản Sách / Thư viện (bookdg).</td></tr><tr><td>/warp chiensidg</td><td>Phó bản Chiến Sĩ (chiensidg).</td></tr><tr><td>/warp icedg</td><td>Phó bản Băng Giá (icedg).</td></tr><tr><td>/warp magedg</td><td>Phó bản Pháp Sư (magedg).</td></tr><tr><td>/warp samacdg</td><td>Phó bản Sa Mạc (samacdg).</td></tr><tr><td>/warp seadg</td><td>Phó bản Đại Dương / Biển (seadg).</td></tr><tr><td>/warp thaonguyendg</td><td>Phó bản Thảo Nguyên (thaonguyendg).</td></tr><tr><td>/warp vuatuatdg</td><td>Phó bản Vua Tuất (vuatuatdg).</td></tr></tbody></table></div><h3 id="sec-6-4-17" class="heading level-2"><span class="h-num">6.4</span><span>Bảng Quy Đổi Tại Khu Giao Dịch (/warp trade)</span></h3><div class="table-card"><table><thead><tr><th>Nguyên liệu cần đổi</th><th>Vật phẩm nhận được</th><th>Ghi chú</th></tr></thead><tbody><tr><td>64 lúa</td><td>5 mảnh nông dân</td><td>Đổi nông sản tại /warp trade</td></tr><tr><td>64 cá hồi hoặc cá tuyết chín</td><td>5 mảnh ngư dân</td><td>Chấp nhận cá hồi chín hoặc cá tuyết chín</td></tr><tr><td>64 than gỗ + 1 mảnh khoáng sản</td><td>5 mảnh thợ mỏ</td><td>Mảnh khoáng sản kiếm được từ đào quặng (than, sắt, vàng, kim cương)</td></tr></tbody></table></div><h3 id="sec-6-4b-18" class="heading level-2"><span class="h-num">6.4b</span><span>Trade Mảnh Khoáng Sản (/warp trade)</span></h3><p class="para">Bảng quy đổi cúp khoáng sản và mảnh khoáng sản tại /warp trade.</p><div class="table-card"><table><thead><tr><th>Vật phẩm / Quy đổi</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Cúp Khoáng Sản Rep</td><td>64 Mảnh Khoáng Sản</td><td>Trade tại /warp trade</td></tr><tr><td>Cúp Khoáng Sản Rep 1:1</td><td>Cúp Khoáng Sản Rep + 64 Mảnh Khoáng Sản</td><td>Nâng cấp từ Rep</td></tr><tr><td>Cúp Khoáng Sản Real</td><td>Cúp Khoáng Sản Rep 1:1 + 64 Mảnh Khoáng Sản</td><td>Nâng cấp từ Rep 1:1</td></tr><tr><td>Cúp Khoáng Sản Prime</td><td>Cúp Khoáng Sản Rep + 1 Ngọc Bích</td><td>Nâng cấp từ Rep</td></tr><tr><td>2 Mảnh Khoáng Sản</td><td>15 Thỏi Vàng</td><td>Đổi khoáng sản</td></tr><tr><td>4 Mảnh Khoáng Sản</td><td>15 Kim Cương</td><td>Đổi khoáng sản</td></tr><tr><td>4 Mảnh Khoáng Sản</td><td>1 Thỏi Sắt</td><td>Đổi khoáng sản</td></tr><tr><td>2 Mảnh Khoáng Sản</td><td>64 Than</td><td>Đổi khoáng sản</td></tr></tbody></table></div><h3 id="sec-6-5-19" class="heading level-2"><span class="h-num">6.5</span><span>Lộ Trình Nâng Cấp &amp; Đổi Đồ Theo Mảnh (/warp trade)</span></h3><div class="table-card"><table><thead><tr><th>Công thức đổi / nâng cấp</th><th>Vật phẩm nhận được</th><th>Ghi chú</th></tr></thead><tbody><tr><td>64 mảnh nông dân</td><td>1 trong 9 món set nông dân (Sắt) và cung nông dân</td><td>Mở đầu chuỗi nâng cấp tại /warp trade</td></tr><tr><td>64 mảnh thợ mỏ + đồ nông dân</td><td>Đồ thợ mỏ (Sắt)</td><td>Nâng cấp từ bộ nông dân</td></tr><tr><td>64 mảnh ngư dân + đồ thợ mỏ</td><td>Đồ ngư dân (Kim cương)</td><td>Bắt đầu tier Kim cương (từ ngư dân đến thiên lôi)</td></tr><tr><td>64 mảnh pháp sư + đồ ngư dân</td><td>Đồ pháp sư (Kim cương)</td><td>Mảnh pháp sư mở bằng Vòng quay Item Trade</td></tr><tr><td>64 mảnh hắc ám + đồ pháp sư</td><td>Đồ hắc ám (Kim cương)</td><td>Mảnh hắc ám mở bằng Vòng quay Item Trade</td></tr><tr><td>64 mảnh thiên lôi + đồ hắc ám</td><td>Đồ thiên lôi (Kim cương)</td><td>Mảnh thiên lôi mở bằng Vòng quay Item Trade (cuối tier Kim cương)</td></tr><tr><td>64 mảnh tinh vân + đồ thiên lôi</td><td>Đồ tinh vân (Netherite)</td><td>Mảnh tinh vân mở bằng Vòng quay Item Trade (đầu tier Netherite)</td></tr><tr><td>64 mảnh ác ma + đồ tinh vân</td><td>Đồ ác ma (Netherite)</td><td>Mảnh ác ma mở bằng Vòng quay Item Trade</td></tr><tr><td>64 mảnh sa mạc + đồ ác ma</td><td>Đồ sa mạc (Netherite)</td><td>Tiếp nối chuỗi nâng cấp</td></tr><tr><td>64 mảnh băng hà + đồ sa mạc</td><td>Đồ băng hà (Netherite)</td><td>Tiếp nối chuỗi nâng cấp</td></tr><tr><td>64 mảnh thảo nguyên + đồ băng hà</td><td>Đồ thảo nguyên (Netherite)</td><td>Tiếp nối chuỗi nâng cấp</td></tr><tr><td>64 stack mảnh WW3 + đồ bãi biển</td><td>Đồ royal (Netherite)</td><td>Mảnh WW3 kiếm được bởi đánh Boss KRA</td></tr><tr><td>64 mảnh siêu phù thủy + đồ royal</td><td>Đồ siêu phù thủy (Netherite)</td><td>Mảnh siêu phù thủy từ Boss Mage; trừ kiếm (kiếm có 5 loại riêng)</td></tr><tr><td>64 mảnh ma bí ngô + đồ siêu phù thủy</td><td>Đồ ma bí ngô (Netherite)</td><td>Ngoại trừ kiếm; mảnh ma bí ngô lấy từ bingodg</td></tr><tr><td>64 mảnh tủ sách + đồ ma bí ngô</td><td>Đồ tủ sách (Netherite)</td><td>Ngoại trừ kiếm; mảnh tủ sách lấy từ bookdg</td></tr><tr><td>64 mảnh vua hợi + đồ tủ sách</td><td>Đồ vua hợi (Netherite)</td><td>Ngoại trừ kiếm; mảnh vua hợi lấy từ vuatuatdg</td></tr><tr><td>64 mảnh chiến sĩ + đồ vua hợi</td><td>Đồ chiến sĩ (Netherite)</td><td>Ngoại trừ kiếm; mảnh chiến sĩ lấy từ ChiensiBoss</td></tr></tbody></table></div><p class="para">Lưu ý tier &amp; vũ khí: Mảnh từ Pháp sư đến Ác ma mở bằng Vòng quay Item Trade. Đồ Kim cương áp dụng từ Ngư dân đến Thiên lôi; đồ Netherite áp dụng từ Tinh vân trở lên. 64 stack mảnh WW3 (đánh Boss KRA) + Bãi biển → Royal; 64 mảnh siêu phù thủy (Boss Mage) + Royal → Siêu phù thủy (trừ kiếm). Nguồn mảnh cuối: Ma bí ngô → bingodg; Tủ sách → bookdg; Vua hợi → vuatuatdg; Chiến sĩ → ChiensiBoss (ngoại trừ kiếm).</p><h3 id="sec-6-6-20" class="heading level-2"><span class="h-num">6.6</span><span>Lộ Trình Nâng Cấp Kiếm Siêu Phù Thủy (SPT V1 – V5)</span></h3><div class="table-card"><table><thead><tr><th>Cấp kiếm</th><th>Công thức nâng cấp</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm SPT V1</td><td>Công thức lên kiếm Siêu Phù Thủy (mục 5.5)</td><td></td></tr><tr><td>Kiếm SPT V2</td><td>Kiếm SPT V1 + 64 WW3 + 128 mảnh SPT</td><td>Nâng cấp từ V1</td></tr><tr><td>Kiếm SPT V3</td><td>Kiếm SPT V2 + 64 WW3 + 192 mảnh SPT</td><td>Nâng cấp từ V2</td></tr><tr><td>Kiếm SPT V4</td><td>Kiếm SPT V3 + 64 WW3 + 256 mảnh SPT</td><td>Nâng cấp từ V3</td></tr><tr><td>Kiếm SPT V5</td><td>Kiếm SPT V4 + 64 WW3 + 320 mảnh SPT</td><td>Mốc cao nhất của dòng kiếm SPT</td></tr></tbody></table></div><h3 id="sec-6-7-21" class="heading level-2"><span class="h-num">6.7</span><span>Lộ Trình Nâng Cấp Kiếm Ma Bí Ngô (V1 – V5)</span></h3><div class="table-card"><table><thead><tr><th>Cấp kiếm</th><th>Nguyên liệu nâng cấp</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm Ma Bí Ngô (V1)</td><td>1 Kiếm Siêu Phù Thủy V5 + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 64 mảnh Ma Bí Ngô</td><td></td></tr><tr><td>Kiếm Ma Bí Ngô II (V2)</td><td>1 Kiếm Ma Bí Ngô + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 128 mảnh Ma Bí Ngô</td><td>Nâng cấp từ V1</td></tr><tr><td>Kiếm Ma Bí Ngô III (V3)</td><td>1 Kiếm Ma Bí Ngô II + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 192 mảnh Ma Bí Ngô</td><td>Nâng cấp từ V2</td></tr><tr><td>Kiếm Ma Bí Ngô IV (V4)</td><td>1 Kiếm Ma Bí Ngô III + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 256 mảnh Ma Bí Ngô</td><td>Nâng cấp từ V3</td></tr><tr><td>Kiếm Ma Bí Ngô V (V5)</td><td>1 Kiếm Ma Bí Ngô IV + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 320 mảnh Ma Bí Ngô</td><td></td></tr></tbody></table></div><h3 id="sec-6-8-22" class="heading level-2"><span class="h-num">6.8</span><span>Lộ Trình Nâng Cấp Kiếm Thủ Thư (V1 – V5)</span></h3><div class="table-card"><table><thead><tr><th>Cấp kiếm</th><th>Nguyên liệu nâng cấp</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm Thủ Thư (V1)</td><td>1 Kiếm Ma Bí Ngô V + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 64 mảnh Ma Bí Ngô + 64 mảnh Tủ Sách</td><td></td></tr><tr><td>Kiếm Thủ Thư II (V2)</td><td>1 Kiếm Thủ Thư + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 64 mảnh Ma Bí Ngô + 128 mảnh Tủ Sách</td><td>Nâng cấp từ V1</td></tr><tr><td>Kiếm Thủ Thư III (V3)</td><td>1 Kiếm Thủ Thư II + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 64 mảnh Ma Bí Ngô + 192 mảnh Tủ Sách</td><td>Nâng cấp từ V2</td></tr><tr><td>Kiếm Thủ Thư IV (V4)</td><td>1 Kiếm Thủ Thư III + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 64 mảnh Ma Bí Ngô + 256 mảnh Tủ Sách</td><td>Nâng cấp từ V3</td></tr><tr><td>Kiếm Thủ Thư V (V5)</td><td>1 Kiếm Thủ Thư IV + 64 mảnh WW3 + 64 mảnh Siêu Phù Thủy + 64 mảnh Ma Bí Ngô + 320 mảnh Tủ Sách</td><td></td></tr></tbody></table></div><h3 id="sec-6-9-23" class="heading level-2"><span class="h-num">6.9</span><span>Lộ Trình Nâng Cấp Kiếm Vua Hợi (I – VII)</span></h3><div class="table-card"><table><thead><tr><th>Cấp kiếm</th><th>Nguyên liệu nâng cấp</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm Vua Hợi I</td><td>1 Kiếm Thủ Thư V + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi</td><td></td></tr><tr><td>Kiếm Vua Hợi II</td><td>1 Kiếm Vua Hợi I + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 128 Vua Hợi</td><td>Nâng cấp từ I</td></tr><tr><td>Kiếm Vua Hợi III</td><td>1 Kiếm Vua Hợi II + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 192 Vua Hợi</td><td>Nâng cấp từ II</td></tr><tr><td>Kiếm Vua Hợi IV</td><td>1 Kiếm Vua Hợi III + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 256 Vua Hợi</td><td>Nâng cấp từ III</td></tr><tr><td>Kiếm Vua Hợi V</td><td>1 Kiếm Vua Hợi IV + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 320 Vua Hợi</td><td>Nâng cấp từ IV</td></tr><tr><td>Kiếm Vua Hợi VI</td><td>1 Kiếm Vua Hợi V + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 384 Vua Hợi</td><td>Nâng cấp từ V</td></tr><tr><td>Kiếm Vua Hợi VII</td><td>1 Kiếm Vua Hợi VI + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 448 Vua Hợi</td><td></td></tr></tbody></table></div><h3 id="sec-6-10-24" class="heading level-2"><span class="h-num">6.10</span><span>Lộ Trình Nâng Cấp Kiếm Chiến Sĩ ([1] – [5])</span></h3><div class="table-card"><table><thead><tr><th>Cấp kiếm</th><th>Nguyên liệu nâng cấp</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm Chiến Sĩ</td><td>1 Kiếm Vua Hợi VII + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 64 Chiến Sĩ</td><td></td></tr><tr><td>Kiếm Chiến Sĩ [2]</td><td>1 Kiếm Chiến Sĩ + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 128 Chiến Sĩ</td><td>Nâng cấp từ cấp 1</td></tr><tr><td>Kiếm Chiến Sĩ [3]</td><td>1 Kiếm Chiến Sĩ [2] + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 192 Chiến Sĩ</td><td>Nâng cấp từ [2]</td></tr><tr><td>Kiếm Chiến Sĩ [4]</td><td>1 Kiếm Chiến Sĩ [3] + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 256 Chiến Sĩ</td><td>Nâng cấp từ [3]</td></tr><tr><td>Kiếm Chiến Sĩ [5]</td><td>1 Kiếm Chiến Sĩ [4] + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 320 Chiến Sĩ</td><td>Nâng cấp từ [4]</td></tr></tbody></table></div><h3 id="sec-6-11-25" class="heading level-2"><span class="h-num">6.11</span><span>Nâng Cấp Rìu &amp; Bộ Giáp Chiến Sĩ</span></h3><div class="table-card"><table><thead><tr><th>Trang bị</th><th>Nguyên liệu nâng cấp</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Rìu Chiến Sĩ (cấp tiếp theo)</td><td>1 Rìu Chiến Sĩ + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 128 Chiến Sĩ</td><td></td></tr><tr><td>Mũ Chiến Sĩ (cấp tiếp theo)</td><td>1 Mũ Chiến Sĩ + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 128 Chiến Sĩ</td><td></td></tr><tr><td>Giáp Chiến Sĩ (cấp tiếp theo)</td><td>1 Giáp Chiến Sĩ + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 128 Chiến Sĩ</td><td></td></tr><tr><td>Quần Chiến Sĩ (cấp tiếp theo)</td><td>1 Quần Chiến Sĩ + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 128 Chiến Sĩ</td><td></td></tr><tr><td>Giày Chiến Sĩ (cấp tiếp theo)</td><td>1 Giày Chiến Sĩ + 64 WW3 + 64 Siêu Phù Thủy + 64 Ma Bí Ngô + 64 Tủ Sách + 64 Vua Hợi + 128 Chiến Sĩ</td><td></td></tr></tbody></table></div><h2 id="sec-7-26" class="heading level-1"><span class="h-num">7</span><span>CHI TIẾT CÁC PHÓ BẢN (DUNGEON) &amp; BOSS</span></h2><h3 id="sec-7-1-27" class="heading level-2"><span class="h-num">7.1</span><span>Phó bản (Dungeon)</span></h3><p class="para">Lệnh chọn nhanh: Dùng /warpdg để chọn dungeon nào mình mong muốn.</p><div class="table-card"><table><thead><tr><th>Phó bản (/warp)</th><th>Quái thường</th><th>Trang bị &amp; Vũ khí</th><th>Máu (HP)</th><th>Vật phẩm rớt</th></tr></thead><tbody><tr><td>/warp samacdg<br>(Sa Mạc)</td><td>Husk</td><td>Full giáp Kim cương</td><td>50 HP<br>(25 tim)</td><td>1 – 5 mảnh dungeon</td></tr><tr><td>/warp icedg<br>(Băng Giá)</td><td>Skeleton</td><td>Full giáp Kim cương<br>(1 con cầm Cung, 1 con cầm Kiếm)</td><td>60 HP<br>(30 tim)</td><td>1 – 5 mảnh dungeon</td></tr><tr><td>/warp thaonguyendg<br>(Thảo Nguyên)</td><td>Skeleton</td><td>Full giáp Kim cương<br>(cầm Rìu và Cung)</td><td>120 HP<br>(60 tim)</td><td>1 – 5 mảnh dungeon</td></tr><tr><td>/warp seadg<br>(Đại Dương)</td><td>Drowned</td><td>Full giáp Netherite<br>(cầm Đinh ba)</td><td>200 HP<br>(100 tim)</td><td>1 – 5 mảnh dungeon</td></tr></tbody></table></div><h3 id="sec-7-2-28" class="heading level-2"><span class="h-num">7.2</span><span>Hệ Thống Boss</span></h3><div class="table-card"><table><thead><tr><th>Tên Boss</th><th>Máu (HP)</th><th>Hồi chiêu</th><th>Phần thưởng rơi (Loot)</th><th>Ghi chú</th></tr></thead><tbody><tr><td>RoyalBoss (KRA)</td><td>5k</td><td>4h</td><td>• Hạng 1: 57 mảnh<br>• Hạng 2: 25 mảnh boss<br>• Hạng 3: 10 mảnh<br>• Hạng 4 trở đi: Nhận tiền</td><td></td></tr><tr><td>MageBoss (MAG)</td><td>8k</td><td>8h</td><td>Giống RoyalBoss</td><td></td></tr><tr><td>Bí Ngô Boss (HAR)</td><td>15k</td><td>8h</td><td>Giống RoyalBoss</td><td></td></tr><tr><td>BookBoss (ARC)</td><td>20k</td><td>8h</td><td>Giống RoyalBoss</td><td></td></tr><tr><td>PigBoss</td><td>36k</td><td>12h</td><td>Giống RoyalBoss</td><td></td></tr><tr><td>ChiensiBoss</td><td>30k</td><td>15h</td><td>Giống RoyalBoss</td><td>CAUTION: Có thể làm vỡ giáp</td></tr></tbody></table></div><div class="notice notice-danger">!! CAUTION: Khi đánh ChiensiBoss, hãy chuẩn bị kỹ trang bị vì Boss CÓ THỂ LÀM VỠ GIÁP của bạn.</div><h3 id="sec-7-3-29" class="heading level-2"><span class="h-num">7.3</span><span>Trade Mảnh Điểm Danh (/diemdanh)</span></h3><p class="para">Nguồn mảnh: Nhận từ /diemdanh. Thứ tự từ trên xuống dưới theo bảng trade:</p><div class="table-card"><table><thead><tr><th>Vật phẩm</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm điểm danh 1</td><td>64 Mảnh điểm danh</td><td>Đổi trực tiếp từ mảnh điểm danh</td></tr><tr><td>Kiếm điểm danh 2</td><td>Kiếm điểm danh 1 + 64 Mảnh điểm danh</td><td>Nâng cấp từ cấp 1</td></tr><tr><td>Kiếm điểm danh 3</td><td>Kiếm điểm danh 2 + 64 Mảnh điểm danh</td><td>Nâng cấp từ cấp 2</td></tr><tr><td>Kiếm điểm danh 4</td><td>Kiếm điểm danh 3 + 64 Mảnh điểm danh</td><td>Nâng cấp từ cấp 3</td></tr><tr><td>Kiếm điểm danh 5</td><td>Kiếm điểm danh 4 + 64 Mảnh điểm danh</td><td>Nâng cấp từ cấp 4</td></tr><tr><td>Cung chung sức</td><td>64 Mảnh điểm danh + 32 Mảnh điểm danh</td><td>Theo ô trade hiển thị 64 và 32 mảnh điểm danh</td></tr><tr><td>Cung TNT</td><td>64 Mảnh điểm danh + 32 Mảnh điểm danh</td><td>Theo ô trade hiển thị 64 và 32 mảnh điểm danh</td></tr><tr><td>Cung Gia Đình Mèo</td><td>64 Mảnh điểm danh + 32 Mảnh điểm danh</td><td>Theo ô trade hiển thị 64 và 32 mảnh điểm danh</td></tr><tr><td>Gậy Tôn Ngộ Không</td><td>64 Mảnh điểm danh + 32 Mảnh điểm danh</td><td>Theo ô trade hiển thị 64 và 32 mảnh điểm danh</td></tr><tr><td>Kiếm Hello Kitty</td><td>64 Mảnh điểm danh</td><td>Đổi trực tiếp từ mảnh điểm danh</td></tr><tr><td>Christmas Helmet</td><td>35 Mảnh điểm danh + 64 Mảnh điểm danh</td><td>Theo ô trade hiển thị 35 và 64 mảnh điểm danh</td></tr><tr><td>Christmas Chestplate</td><td>35 Mảnh điểm danh + 64 Mảnh điểm danh</td><td>Theo ô trade hiển thị 35 và 64 mảnh điểm danh</td></tr><tr><td>Christmas Leggings</td><td>35 Mảnh điểm danh + 64 Mảnh điểm danh</td><td>Theo ô trade hiển thị 35 và 64 mảnh điểm danh</td></tr><tr><td>Christmas Boots</td><td>35 Mảnh điểm danh + 64 Mảnh điểm danh</td><td>Theo ô trade hiển thị 35 và 64 mảnh điểm danh</td></tr><tr><td>Giáp hồi sinh</td><td>40 Mảnh điểm danh</td><td>Đổi trực tiếp từ mảnh điểm danh</td></tr><tr><td>3 Mảnh điểm danh</td><td>2 Mảnh KitKat (lấy từ /kit)</td><td>Quy đổi 2 Mảnh KitKat → 3 Mảnh điểm danh</td></tr></tbody></table></div><h3 id="sec-7-4-30" class="heading level-2"><span class="h-num">7.4</span><span>Đồ Công Việc (/quest)</span></h3><p class="para">Nguồn mảnh: Mảnh công việc nhận từ /quest.</p><div class="table-card"><table><thead><tr><th>Vật phẩm</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>1 trong 9 món đồ công việc</td><td>128 Mảnh công việc</td><td>Lấy từ /quest</td></tr><tr><td>Khiên công việc</td><td>128 Mảnh công việc</td><td>Lấy từ /quest</td></tr><tr><td>Súng công việc</td><td>128 Mảnh công việc</td><td>Lấy từ /quest</td></tr></tbody></table></div><h3 id="sec-7-5-31" class="heading level-2"><span class="h-num">7.5</span><span>Danh Sách Nhiệm Vụ (/quest hoặc /q)</span></h3><p class="para">Tất cả nhiệm vụ đều thưởng Mảnh Làm Việc cùng các phần thưởng riêng.</p><div class="table-card"><table><thead><tr><th>Nhiệm Vụ</th><th>Mô tả</th><th>Phần thưởng</th></tr></thead><tbody><tr><td>Nhiệm Vụ Chặt Gỗ</td><td>Đào các loại gỗ, trở thành người phù tiêu.</td><td>Tiền thưởng • Kinh nghiệm • Mảnh Làm Việc</td></tr><tr><td>Nhiệm Vụ Đào Đá</td><td>Đào các loại đá để nhận phần thưởng.</td><td>Tiền thưởng • Kinh nghiệm • Mảnh Làm Việc</td></tr><tr><td>Nhiệm Vụ Quặng</td><td>Khai thác quặng quý hiếm dưới lòng đất.</td><td>Tiền thưởng • Exp sinh tồn • Mảnh Làm Việc</td></tr><tr><td>Nhiệm Vụ Săn Quái</td><td>Tiêu diệt quái vật để nhận phần thưởng.</td><td>Tiền thưởng • Mob Coin • Mảnh Làm Việc</td></tr><tr><td>Nhiệm Vụ Nông Nghiệp</td><td>Thu hoạch cây trồng và phát triển nông trại.</td><td>Tiền thưởng • Vật phẩm • Mảnh Làm Việc</td></tr><tr><td>Nhiệm Vụ Bay Lượn</td><td>Di chuyển bằng Elytra và khám phá để nhận phần thưởng.</td><td>Tiền thưởng • Kinh nghiệm • Mảnh Làm Việc</td></tr><tr><td>Nhiệm Vụ Chăn Nuôi</td><td>Nhân giống và chăm sóc sinh vật.</td><td>Tiền thưởng • Kinh nghiệm • Mảnh Làm Việc</td></tr></tbody></table></div><h3 id="sec-7-6-32" class="heading level-2"><span class="h-num">7.6</span><span>Trade Mảnh Việt Nam → Đồ Tự Hào VN</span></h3><p class="para">Mỗi món cần 64 + 64 = 128 Mảnh Việt Nam (2 stack).</p><div class="table-card"><table><thead><tr><th>Vật phẩm nhận được</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm Tự Hào VN</td><td>64 + 64 Mảnh Việt Nam</td><td>(2 ô × 64)</td></tr><tr><td>Rìu Tự Hào VN</td><td>64 + 64 Mảnh Việt Nam</td><td>(2 ô × 64)</td></tr><tr><td>Cúp Tự Hào VN</td><td>64 + 64 Mảnh Việt Nam</td><td>(2 ô × 64)</td></tr><tr><td>Xẻng Tự Hào VN</td><td>64 + 64 Mảnh Việt Nam</td><td>(2 ô × 64)</td></tr><tr><td>Cuốc Tự Hào VN</td><td>64 + 64 Mảnh Việt Nam</td><td>(2 ô × 64)</td></tr><tr><td>Cung Tự Hào VN</td><td>64 + 64 Mảnh Việt Nam</td><td>(2 ô × 64)</td></tr></tbody></table></div><h2 id="sec-8-33" class="heading level-1"><span class="h-num">8</span><span>KHU VỰC AFK (/warp afk)</span></h2><p class="para">Phần thưởng treo máy: AFK theo thời gian nhất định sẽ nhận được 1 Key AFK + 3 – 5 Mảnh AFK.</p><p class="para">Nguồn kiếm Mảnh AFK khác: Có thể nhận thêm từ Vòng quay Lucky (VQ Lucky).</p><p class="para">Nguồn kiếm Mảnh AFK Prime: Đổi từ Mảnh AFK hoặc nhận từ Vòng quay AFK.</p><h3 id="sec-8-1-34" class="heading level-2"><span class="h-num">8.1</span><span>Bảng Quy Đổi Mảnh Tại Khu AFK</span></h3><div class="table-card"><table><thead><tr><th>Nguyên liệu cần đổi</th><th>Vật phẩm nhận được</th><th>Ghi chú</th></tr></thead><tbody><tr><td>1 stack (64) Mảnh AFK</td><td>1 trong 9 món đồ AFK Kim cương<br>(hoặc Khiên / Cung / Đinh ba AFK)</td><td>Bao gồm: Giáp, công cụ, vũ khí kim cương và khiên, cung, đinh ba AFK.</td></tr><tr><td>Giáp AFK + 64 Mảnh AFK</td><td>Giáp AFK B</td><td>Nâng cấp từ giáp AFK thường lên giáp AFK B.</td></tr><tr><td>64 Mảnh AFK</td><td>1 Mảnh AFK Prime</td><td>Mảnh Prime cũng có thể lấy từ Vòng quay AFK.</td></tr><tr><td>7 Mảnh AFK Prime</td><td>1 Key Spawner</td><td></td></tr><tr><td>32 Mảnh AFK</td><td>1 Key Khoáng Sản hoặc 1 Key DG</td><td>Chọn 1 trong 2 loại chìa khóa.</td></tr><tr><td>25 Mảnh AFK</td><td>1 Key AFK hoặc 1 Key VQ Vàng</td><td>Chọn 1 trong 2 loại chìa khóa.</td></tr><tr><td>64 Mảnh AFK</td><td>10 Mảnh VN</td><td></td></tr></tbody></table></div><h2 id="sec-9-35" class="heading level-1"><span class="h-num">9</span><span>HỆ THỐNG TOP (/warp top)</span></h2><h3 id="sec-9-1-36" class="heading level-2"><span class="h-num">9.1</span><span>Phân Loại Các Bảng Xếp Hạng</span></h3><div class="table-card"><table><thead><tr><th>Phân loại</th><th>Danh sách các bảng xếp hạng</th></tr></thead><tbody><tr><td>Top có thưởng tuần</td><td>Top Tiền (Money), Top Online, Top Vote, Top Đi bộ, Top Đào block, Top Sleep (Ngủ), Top Note Block, Top Diệt Mob, Top Câu cá, Top Chế tạo, Top Ăn bánh.</td></tr><tr><td>Top không có thưởng</td><td>Top Kill Player, Top Death, Top Bang hội.</td></tr></tbody></table></div><h3 id="sec-9-2-37" class="heading level-2"><span class="h-num">9.2</span><span>Cơ Chế Phần Thưởng Hàng Tuần</span></h3><div class="table-card"><table><thead><tr><th>Hạng mục</th><th>Top 1</th><th>Top 2</th><th>Top 3</th><th>Ghi chú thêm</th></tr></thead><tbody><tr><td>Quà Top Thường<br>(hàng tuần)</td><td>×192 Mảnh Quà Top</td><td>×128 Mảnh Quà Top</td><td>×64 Mảnh Quà Top</td><td>Thưởng thêm cho Top 1:<br>×128 Mảnh Quà Top</td></tr><tr><td>Thưởng thêm<br>Top Money</td><td>×64 Mảnh Quà Top</td><td>×32 Mảnh Quà Top</td><td>×16 Mảnh Quà Top</td><td>Mảnh Quà Top là<br>quà tặng thêm</td></tr></tbody></table></div><div class="notice notice-amber">LƯU Ý VỀ THUẾ: Tiền trong game của Top Money sẽ bị trừ 10% thuế..</div><h3 id="sec-9-3-38" class="heading level-2"><span class="h-num">9.3</span><span>Bảng Trade Mảnh Top (Key Lucky, Key Xếp Hạng &amp; Đồ Vui Vẻ)</span></h3><p class="para">Thứ tự từ trên xuống : Key Lucky, Key Xếp Hạng, Đồ Vui Vẻ.</p><div class="table-card"><table><thead><tr><th>Vật phẩm nhận được</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Key Lucky</td><td>10 Mảnh Top</td><td>Cập nhật từ 6 → 10 Mảnh Top</td></tr><tr><td>Key Xếp Hạng</td><td>35 Mảnh Top</td><td>Mở Hòm Xếp Hạng</td></tr><tr><td>Cúp Vui Vẻ</td><td>64 + 64 Mảnh Top</td><td>Đồ Vui Vẻ (2 ô × 64)</td></tr><tr><td>Xẻng Vui Vẻ</td><td>64 + 64 Mảnh Top</td><td>Đồ Vui Vẻ (2 ô × 64)</td></tr><tr><td>Cuốc Vui Vẻ</td><td>64 + 64 Mảnh Top</td><td>Đồ Vui Vẻ (2 ô × 64)</td></tr><tr><td>Rìu Vui Vẻ</td><td>64 + 64 Mảnh Top</td><td>Đồ Vui Vẻ (2 ô × 64)</td></tr><tr><td>Cần Câu Vui Vẻ</td><td>64 + 64 Mảnh Top</td><td>Đồ Vui Vẻ (2 ô × 64)</td></tr></tbody></table></div><h3 id="sec-9-4-39" class="heading level-2"><span class="h-num">9.4</span><span>Trade Key Binh Sĩ &amp; Nguồn Mảnh Binh Sĩ</span></h3><div class="table-card"><table><thead><tr><th>Vật phẩm nhận được</th><th>Nguyên liệu cần đổi</th><th>Nguồn kiếm / Ghi chú</th></tr></thead><tbody><tr><td>Key Binh Sĩ</td><td>64 + 64 Mảnh Binh Sĩ</td><td>Có thể mua Mảnh Binh Sĩ bằng Ngọc Bích; kiếm vào trời tối ở Overworld hoặc Nether</td></tr><tr><td>Mảnh Binh Sĩ (×2)</td><td>64 Mảnh Tự Nhiên</td><td>Kiếm từ giết 1 số quái vật, dọn cỏ (cao/thấp/khô/héo/biển) và phá khối gỗ</td></tr><tr><td>Mảnh Binh Sĩ (×2)</td><td>64 Mảnh Quái Thú</td><td>Đánh quái không thuộc vanilla ở Overworld</td></tr></tbody></table></div><h3 id="sec-9-5-40" class="heading level-2"><span class="h-num">9.5</span><span>Khối Tự Nhiên &amp; Bảng Trade</span></h3><div class="table-card"><table><thead><tr><th>Vật phẩm nhận được</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Khối Tự Nhiên (×10)</td><td>64 + 64 Mảnh Tự Nhiên</td><td>Đổi từ Mảnh Tự Nhiên</td></tr><tr><td>Khối Tự Nhiên (×10)</td><td>64 + 64 Dâu Tây (128 quả)</td><td>Dâu tây lấy từ Hòm Sắc Màu</td></tr><tr><td>Táo Enchant (×15)</td><td>64 Khối Tự Nhiên</td><td>Hàng 3</td></tr><tr><td>Key DG</td><td>40 Khối Tự Nhiên</td><td>Mở Vòng quay DG</td></tr><tr><td>Key Khoáng Sản</td><td>24 Khối Tự Nhiên</td><td>Mở Vòng quay Khoáng Sản</td></tr><tr><td>Key VQ Vàng</td><td>24 Khối Tự Nhiên</td><td>Mở Vòng quay Vàng</td></tr><tr><td>Súng Tự Nhiên</td><td>64 Khối Tự Nhiên</td><td></td></tr><tr><td>Khiên Bóng Đá</td><td>40 Mảnh Tự Nhiên</td><td>Đổi trực tiếp từ Mảnh Tự Nhiên</td></tr><tr><td>Mảnh VN (×5)</td><td>40 Mảnh Tự Nhiên</td><td>Dùng để đổi Đồ Tự Hào VN (mục 7.6)</td></tr></tbody></table></div><h3 id="sec-9-6-41" class="heading level-2"><span class="h-num">9.6</span><span>Trade Mảnh Mía Đường</span></h3><div class="table-card"><table><thead><tr><th>Vật phẩm nhận được</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Key Khoáng Sản</td><td>64 Mảnh Mía Đường</td><td>Thu thập từ mía</td></tr><tr><td>Key Vàng</td><td>64 Mảnh Mía Đường</td><td>Thu thập từ mía</td></tr><tr><td>Key DG</td><td>64 Mảnh Mía Đường</td><td>Thu thập từ mía</td></tr><tr><td>Mảnh Thợ Mỏ</td><td>16 Mảnh Mía Đường</td><td></td></tr><tr><td>Mảnh Ngư Dân</td><td>16 Mảnh Mía Đường</td><td></td></tr><tr><td>Mảnh Nông Dân</td><td>16 Mảnh Mía Đường</td><td></td></tr></tbody></table></div><h3 id="sec-9-7-42" class="heading level-2"><span class="h-num">9.7</span><span>Trade Mật Ong &amp; Set Chú Ong Dễ Thương</span></h3><p class="para">Đổi từ mật ong; từ trên xuống là Mũ → Giày Chú Ong Dễ Thương.</p><div class="table-card"><table><thead><tr><th>Vật phẩm nhận được</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Mảnh Mật Ong (×3)</td><td>64 Mật Ong</td><td>Đổi từ mật ong</td></tr><tr><td>Mũ Chú Ong Dễ Thương</td><td>64 + 64 Mảnh Mật Ong</td><td>Set Chú Ong Dễ Thương</td></tr><tr><td>Áo Chú Ong Dễ Thương</td><td>64 + 64 Mảnh Mật Ong</td><td>Set Chú Ong Dễ Thương</td></tr><tr><td>Quần Chú Ong Dễ Thương</td><td>64 + 64 Mảnh Mật Ong</td><td>Set Chú Ong Dễ Thương</td></tr><tr><td>Giày Chú Ong Dễ Thương</td><td>64 + 64 Mảnh Mật Ong</td><td>Set Chú Ong Dễ Thương</td></tr></tbody></table></div><h3 id="sec-9-8-43" class="heading level-2"><span class="h-num">9.8</span><span>Trade Mảnh Quái Thú</span></h3><div class="table-card"><table><thead><tr><th>Vật phẩm nhận được</th><th>Nguyên liệu cần đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Mảnh Pháp Sư (×8)</td><td>32 Mảnh Quái Thú</td><td>Đánh quái không thuộc vanilla ở Overworld</td></tr><tr><td>Mảnh Ác Ma (×8)</td><td>32 Mảnh Quái Thú</td><td></td></tr><tr><td>Mảnh Tinh Vân (×8)</td><td>32 Mảnh Quái Thú</td><td></td></tr><tr><td>Mảnh Thiên Lôi (×8)</td><td>32 Mảnh Quái Thú</td><td></td></tr><tr><td>Mảnh Hắc Ám (×8)</td><td>32 Mảnh Quái Thú</td><td></td></tr><tr><td>Mảnh Việt Nam (×5)</td><td>64 Mảnh Quái Thú</td><td>Dùng để đổi Đồ Tự Hào VN (mục 7.6)</td></tr><tr><td>Kiếm Quái Thú</td><td>64 + 64 Mảnh Quái Thú</td><td>2 ô × 64</td></tr><tr><td>Gậy Tôn Ngộ Không</td><td>64 + 64 Mảnh Quái Thú</td><td>2 ô × 64</td></tr><tr><td>Mảnh Binh Sĩ</td><td>32 Mảnh Quái Thú</td><td></td></tr></tbody></table></div><h2 id="sec-10-44" class="heading level-1"><span class="h-num">10</span><span>KHU VỰC MỞ HÒM / VÒNG QUAY (/warp crates)</span></h2><div class="table-card"><table><thead><tr><th>Tên Hòm / Vòng quay</th><th>Cách nhận chìa khóa / Điều kiện mở</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Hòm Xếp Hạng</td><td>Đổi 35 Mảnh Xếp Hạng lấy 1 Key Xếp Hạng tại /warp trade</td><td></td></tr><tr><td>Hòm Livestream</td><td>Nhận thông qua code của Admin</td><td>Khi có ai đó livestream TikTok</td></tr><tr><td>Vòng quay Spawner</td><td>Nhận từ Mảnh AFK Prime hoặc Vòng quay Lucky (3,6%)</td><td>7 Mảnh AFK Prime = 1 Key Spawner (ngoài ra có Key Spawner 70p ở /shopkey)</td></tr><tr><td>Vòng quay AFK</td><td>Nhận từ treo máy AFK hoặc đổi từ Mảnh AFK</td><td>25 Mảnh AFK = 1 Key AFK</td></tr><tr><td>Vòng quay DG</td><td>Đổi từ 40 Khối Tự Nhiên hoặc 64 Mảnh Mía Đường tại /warp trade (hoặc /shopkey)</td><td>Xem thêm Key DG (5p) &amp; các Key Donate tại mục 11 (/shopkey)</td></tr><tr><td>Vòng quay Free</td><td>Toàn server cứ 60 phút được nhận 1 lượt quay miễn phí</td><td></td></tr><tr><td>Vòng quay Item Trade</td><td>Tốn 30k tiền trong game để mở</td><td></td></tr><tr><td>Vòng quay Lucky</td><td>Đổi từ 10 Mảnh Top</td><td>Có thể trúng VQ Vàng, Khoáng Sản &amp; Spawner (tỷ lệ 3,6%)</td></tr><tr><td>Vòng quay Khoáng Sản</td><td>Đổi từ 24 Khối Tự Nhiên hoặc 64 Mảnh Mía Đường tại /warp trade; Mảnh AFK hoặc Lucky (3,6%)</td><td></td></tr><tr><td>Vòng quay Vàng</td><td>Đổi từ 24 Khối Tự Nhiên hoặc 64 Mảnh Mía Đường tại /warp trade; Mảnh AFK hoặc Lucky (3,6%)</td><td></td></tr><tr><td>Vòng quay Vote</td><td>Nhận thông qua Vote ủng hộ server</td><td>Xem 3 link vote ở mục 1</td></tr></tbody></table></div><h2 id="sec-11-45" class="heading level-1"><span class="h-num">11</span><span>THÔNG TIN VỀ DONATE SERVER (/warp donate, /shopkey &amp; /xemvip)</span></h2><p class="para">Việc Donate cho máy chủ sẽ giúp cho máy chủ được duy trì hoạt động, mọi người đều được chơi miễn phí và không phải chịu bất cứ khoản phí gì để được chơi. Mỗi tháng sẽ có 1 mùa Battle Pass.</p><div class="table-card"><table><thead><tr><th>Hạng mục</th><th>Thông tin chi tiết</th></tr></thead><tbody><tr><td>Hình thức nạp</td><td>Hỗ trợ nạp bằng Thẻ cào (/NAPTHE) hoặc Chuyển khoản ngân hàng (/BANK)</td></tr><tr><td>Tỉ lệ Donate</td><td>×1.4</td></tr><tr><td>Ưu đãi qua Bank</td><td>+5% khi donate qua chuyển khoản ngân hàng</td></tr><tr><td>Battle Pass</td><td>Mỗi tháng sẽ có 1 mùa Battle Pass</td></tr><tr><td>Cách kiếm Points miễn phí</td><td>Có thể kiếm Points thông qua Hòm Live, Vòng quay Free và Vòng quay Vote</td></tr><tr><td>Cửa hàng Donate</td><td>Nhấn vào NPC Donate hoặc gõ lệnh /shopkey</td></tr><tr><td>Hệ thống VIP</td><td>Gõ /xemvip — đủ 10 cấp VIP (VIP 1–10), cooldown nhận quà 7 ngày (7d)</td></tr></tbody></table></div><h3 id="sec-11-1-46" class="heading level-2"><span class="h-num">11.1</span><span>Bảng Giá Vật Phẩm Tại NPC Donate / /shopkey</span></h3><div class="table-card"><table><thead><tr><th>Vật phẩm / Gói</th><th>Giá bán</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Ngọc Bích (×1)</td><td>30 Point</td><td></td></tr><tr><td>Pha lê (×1)</td><td>5 Point (5p)</td><td></td></tr><tr><td>Ngọc Cường hóa (×1)</td><td>10 Point</td><td></td></tr><tr><td>Pha lê tẩy phù phép CE (ra sách 100%)</td><td>1.000.000đ (1 triệu) hoặc 10 Point</td><td>Tỉ lệ 1% có giá 25.000đ</td></tr><tr><td>Vé tăng ô phù phép (×1)</td><td>99 Point</td><td></td></tr></tbody></table></div><h3 id="sec-11-2-47" class="heading level-2"><span class="h-num">11.2</span><span>Danh Sách Key Tại Mục Donate (/shopkey)</span></h3><div class="table-card"><table><thead><tr><th>Loại Key</th><th>Giá bán</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Key Vũ Trụ</td><td>7 Point (7p)</td><td>Liệt kê riêng ở mục Donate để tránh nhầm lẫn với /warp crates</td></tr><tr><td>Key Quỹ Dữ</td><td>7 Point (7p)</td><td>Liệt kê riêng ở mục Donate để tránh nhầm lẫn với /warp crates</td></tr><tr><td>Key Đôi Cánh</td><td>12 Point (12p)</td><td>Liệt kê riêng ở mục Donate để tránh nhầm lẫn với /warp crates</td></tr><tr><td>Key Spawner</td><td>70 Point (70p)</td><td>Liệt kê riêng ở mục Donate để tránh nhầm lẫn với /warp crates</td></tr><tr><td>Key DG</td><td>5 Point (5p)</td><td>Liệt kê riêng ở mục Donate để tránh nhầm lẫn với /warp crates</td></tr></tbody></table></div><h3 id="sec-11-3-48" class="heading level-2"><span class="h-num">11.3</span><span>Top Donate Tuần (Phần thưởng Tuần 2 tháng 12/2026)</span></h3><div class="table-card"><table><thead><tr><th>Hạng</th><th>Quà tuần</th><th>Bonus</th></tr></thead><tbody><tr><td>TOP 1</td><td>500 Points + [MYTHIC] &lt;tên người chơi&gt; 60D + KEY LIVE STREAM ×10</td><td>×15 Key Quá Khứ</td></tr><tr><td>TOP 2</td><td>250 Points + [MYTHIC] &lt;tên người chơi&gt; 30D + KEY LIVE STREAM ×7</td><td>×10 Key Quá Khứ</td></tr><tr><td>TOP 3</td><td>50 Points + [MYTHIC] &lt;tên người chơi&gt; 15D + KEY LIVE STREAM ×5</td><td>×5 Key Quá Khứ</td></tr></tbody></table></div><p class="para">Điều kiện nhận quà: Phần thưởng được nhận vào ngày cuối của tuần tiếp theo; tuần tiếp theo cần donate ít nhất 1k giá trị; cộng dồn donate mọi ngày trong tuần để xếp hạng.</p><p class="para">Quà của tuần trước (tham khảo): TOP 1: 300 Points + ×50 ENCHANT FABLED + [PLUS] 30D (Suytim1) | TOP 2: 100 Points + ×25 ENCHANT FABLED + [PLUS] 15D (Ngochuyen98) | TOP 3: 10m Money + ×15 ENCHANT FABLED + [PLUS] 7D (NgPhat).</p><h3 id="sec-11-4-49" class="heading level-2"><span class="h-num">11.4</span><span>Top Donate Tháng (Phần thưởng tháng 12/2026)</span></h3><div class="table-card"><table><thead><tr><th>Hạng</th><th>Quà tháng</th><th>Bonus</th></tr></thead><tbody><tr><td>TOP 1</td><td>4000 Points + [PLUS] 60 Ngày + 20m Money</td><td>×60 Key Quá Khứ</td></tr><tr><td>TOP 2</td><td>2000 Points + [PLUS] 30 Ngày + 10m Money</td><td>×30 Key Quá Khứ</td></tr><tr><td>TOP 3</td><td>500 Points + [PLUS] 15 Ngày + 1m Money</td><td>×15 Key Quá Khứ</td></tr></tbody></table></div><p class="para">Duy trì thứ hạng: Duy trì xếp hạng để có cơ hội nhận thêm quà xịn. Top chốt vào ngày 29 (tháng 31 ngày chốt vào ngày 30).</p><h3 id="sec-11-5-50" class="heading level-2"><span class="h-num">11.5</span><span>Phần Thưởng Nạp Cộng Dồn (Tính từ 1/12/2026)</span></h3><div class="table-card"><table><thead><tr><th>Mốc nạp</th><th>Phần thưởng</th></tr></thead><tbody><tr><td>Mốc 100k</td><td>100k Money</td></tr><tr><td>Mốc 500k</td><td>5m Money + 199 Points</td></tr><tr><td>Mốc 1m</td><td>1m Money + 299 Points + Set Giáp Đại Bàng Đen</td></tr><tr><td>Mốc 2m</td><td>2m Money + 499 Points + Cánh Đại Bàng Đen</td></tr></tbody></table></div><p class="para">Lưu ý mốc nạp: Mỗi mốc chỉ nhận thưởng 1 lần/tài khoản; tổng nạp tính cộng dồn từ 1/12/26 tới thời điểm hiện tại. Hỗ trợ chuyển nhanh giữa Nạp thẻ và Xem cấp VIP.</p><h3 id="sec-11-6-51" class="heading level-2"><span class="h-num">11.6</span><span>Hệ Thống VIP (/xemvip — 10 Cấp VIP)</span></h3><p class="para">Thời hạn, cooldown &amp; duy trì cấp VIP: Cooldown nhận quà của các cấp VIP là 7 ngày (7d). Cấp VIP hiện có được sử dụng trong vòng 31 ngày; để duy trì trong tháng tiếp theo cần ít nhất 01 giao dịch nạp, nếu không sẽ bị giảm 01 cấp VIP.</p><div class="table-card"><table><thead><tr><th>Cấp VIP</th><th>Điều kiện tích lũy</th><th>Quà Hàng Tuần (Cooldown 7d)</th></tr></thead><tbody><tr><td>VIP 1</td><td>100,000</td><td>• Kit: VIP 1 • Tiền: 100,000 Money • Exp: 1,000 • Tag đặc biệt</td></tr><tr><td>VIP 2</td><td>300,000</td><td>• Kit: VIP 2 • Tiền: 120,000 Money • Exp: 1,200 • Tag đặc biệt</td></tr><tr><td>VIP 3</td><td>1,000,000</td><td>• Kit: VIP 3 • Tiền: 144,000 Money • Exp: 1,440 • Tag đặc biệt</td></tr><tr><td>VIP 4</td><td>3,000,000</td><td>• Kit: VIP 4 • Tiền: 172,800 Money • Exp: 1,728 • Tag đặc biệt</td></tr><tr><td>VIP 5</td><td>5,000,000</td><td>• Kit: VIP 5 • Thưởng: 70 Points • Tiền: 259,200 Money • Exp: 2,592 • Tag đặc biệt</td></tr><tr><td>VIP 6</td><td>7,000,000</td><td>• Kit: VIP 6 • Thưởng: 84 Points • Tiền: 388,800 Money • Exp: 3,888 • Tag đặc biệt</td></tr><tr><td>VIP 7</td><td>10,000,000</td><td>• Kit: VIP 7 • Thưởng: 100 Points • Tiền: 583,200 Money • Exp: 5,832 • Tag đặc biệt</td></tr><tr><td>VIP 8</td><td>15,000,000</td><td>• Kit: VIP 8 • Thưởng: 150 Points • Tiền: 874,800 Money • Exp: 8,748 • Tag đặc biệt</td></tr><tr><td>VIP 9</td><td>20,000,000</td><td>• Kit: VIP 9 • Thưởng: 225 Points • Tiền: 1,312,200 Money • Exp: 13,122 • Tag đặc biệt</td></tr><tr><td>VIP 10</td><td>30,000,000</td><td>• Kit: VIP 10 • Thưởng: 337 Points • Tiền: 1,968,300 Money • Exp: 19,683 • Tag đặc biệt</td></tr></tbody></table></div><div class="notice notice-amber">LƯU Ý: Ngoài việc donate, người chơi có thể kiếm Points thông qua Hòm Live, Free, Vote. Hãy chỉ donate nếu bạn biết mình đang làm gì. — Admin Cherrymc.asia</div><h3 id="sec-11-7-52" class="heading level-2"><span class="h-num">11.7</span><span>NPC Set Hoàng Gia (/warp donate)</span></h3><p class="para">Mua bằng Ngọc Bích tại /warp donate.</p><div class="table-card"><table><thead><tr><th>Vật phẩm</th><th>Giá (Ngọc Bích)</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Mũ Hoàng Gia</td><td>10 Ngọc Bích</td><td></td></tr><tr><td>Áo Hoàng Gia</td><td>14 Ngọc Bích</td><td></td></tr><tr><td>Quần Dài Hoàng Gia</td><td>14 Ngọc Bích</td><td></td></tr><tr><td>Giày Hoàng Gia</td><td>10 Ngọc Bích</td><td></td></tr><tr><td>Kiếm Hoàng Gia</td><td>12 Ngọc Bích</td><td></td></tr><tr><td>Rìu Hoàng Gia</td><td>11 Ngọc Bích</td><td></td></tr><tr><td>Cuốc Chim Hoàng Gia</td><td>11 Ngọc Bích</td><td></td></tr><tr><td>Xẻng Hoàng Gia</td><td>8 Ngọc Bích</td><td></td></tr><tr><td>Cuốc Làm Ruộng Hoàng Gia</td><td>8 Ngọc Bích</td><td></td></tr><tr><td>Cần Câu Hoàng Gia</td><td>8 Ngọc Bích</td><td></td></tr><tr><td>Cung Hoàng Gia</td><td>14 Ngọc Bích</td><td></td></tr><tr><td>Nỏ Hoàng Gia</td><td>14 Ngọc Bích</td><td></td></tr><tr><td>Chùy Hoàng Gia</td><td>14 Ngọc Bích</td><td></td></tr><tr><td>Đinh Ba Hoàng Gia</td><td>10 Ngọc Bích</td><td></td></tr><tr><td>Trượng Hoàng Gia</td><td>10 Ngọc Bích</td><td></td></tr><tr><td>Thương Hoàng Gia</td><td>10 Ngọc Bích</td><td></td></tr><tr><td>Khiên Hoàng Gia</td><td>8 Ngọc Bích</td><td></td></tr><tr><td>Cánh Hoàng Gia</td><td>14 Ngọc Bích</td><td></td></tr></tbody></table></div><h3 id="sec-11-8-53" class="heading level-2"><span class="h-num">11.8</span><span>NPC Hàn Băng (/warp donate)</span></h3><p class="para">Đổi bằng Pha lê tại /warp donate.</p><div class="table-card"><table><thead><tr><th>Vật phẩm</th><th>Giá (Pha lê)</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm Hàn Băng</td><td>12 Pha lê</td><td></td></tr><tr><td>Rìu Hàn Băng (Efficiency)</td><td>12 Pha lê</td><td></td></tr><tr><td>Rìu Hàn Băng (Sharpness)</td><td>12 Pha lê</td><td></td></tr><tr><td>Cuốc Hàn Băng</td><td>10 Pha lê</td><td></td></tr><tr><td>Xẻng Hàn Băng</td><td>10 Pha lê</td><td></td></tr><tr><td>Cuốc Làm Ruộng Hàn Băng</td><td>10 Pha lê</td><td></td></tr></tbody></table></div><h3 id="sec-11-9-54" class="heading level-2"><span class="h-num">11.9</span><span>NPC Vũ Khí Donate (/warp donate)</span></h3><p class="para">Đổi tại NPC Vũ Khí Donate ở /warp donate.</p><div class="table-card"><table><thead><tr><th>Vật phẩm</th><th>Giá đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kiếm Đom Đóm</td><td>30 Pha lê</td><td></td></tr><tr><td>Kiếm Anh Đào 3</td><td>12 Ngọc Bích</td><td></td></tr><tr><td>Kiếm Ánh Sáng 3</td><td>12 Ngọc Bích</td><td></td></tr><tr><td>Mace Tia Chớp 3</td><td>25 Ngọc Bích</td><td></td></tr><tr><td>Kiếm Quốc Khánh</td><td>12 Ngọc Bích</td><td></td></tr><tr><td>Chùy May Mắn</td><td>4 Ngọc Bích</td><td></td></tr><tr><td>Kiếm Tình Yêu [SS]</td><td>16 Ngọc Bích</td><td></td></tr><tr><td>Gậy Tôn Ngộ Không</td><td>3 Pha lê</td><td>Ghi chú thêm từ người dùng</td></tr></tbody></table></div><h3 id="sec-11-10-55" class="heading level-2"><span class="h-num">11.10</span><span>NPC Công Cụ Donate (/warp donate)</span></h3><p class="para">Đổi tại NPC Công Cụ Donate ở /warp donate.</p><div class="table-card"><table><thead><tr><th>Vật phẩm</th><th>Giá đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Cúp Khoáng Sản Prime</td><td>2 Ngọc Bích</td><td></td></tr><tr><td>Cúp Sắc Màu</td><td>2 Ngọc Bích</td><td></td></tr><tr><td>Cúp Thiên Thực 4</td><td>15 Ngọc Bích</td><td></td></tr><tr><td>Cúp Lionel Messi</td><td>8 Pha lê</td><td></td></tr><tr><td>BP - Cúp Lễ Hội Hoa</td><td>6 Ngọc Bích + 2 Pha lê</td><td></td></tr><tr><td>Đinh Ba Tà Ma</td><td>12 Ngọc Bích</td><td></td></tr><tr><td>BP - Xẻng Cổ Đại</td><td>10 Ngọc Bích</td><td></td></tr></tbody></table></div><h3 id="sec-11-11-56" class="heading level-2"><span class="h-num">11.11</span><span>NPC Công Cụ Donate (Tiếp theo — /warp donate)</span></h3><p class="para">Đổi tại NPC Công Cụ Donate ở /warp donate.</p><div class="table-card"><table><thead><tr><th>Vật phẩm</th><th>Giá đổi</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Cần Câu Thiên Sứ</td><td>12 Ngọc Bích</td><td></td></tr><tr><td>Cần Câu Anh Đào</td><td>5 Ngọc Bích</td><td></td></tr><tr><td>BP - Rìu Đại Dương</td><td>6 Ngọc Bích</td><td></td></tr><tr><td>Rìu Tia Chớp</td><td>12 Ngọc Bích</td><td></td></tr><tr><td>Cung Huyền Thoại</td><td>12 Ngọc Bích</td><td></td></tr></tbody></table></div><h3 id="sec-11-12-57" class="heading level-2"><span class="h-num">11.12</span><span>Hòm &amp; Vòng Quay Tại Khu Donate (/warp donate)</span></h3><p class="para">Danh sách hòm và vòng quay đặc thù tại khu Donate.</p><div class="table-card"><table><thead><tr><th>Hòm / Vòng quay</th><th>Chi phí / Chìa khóa</th><th>Nguồn / Ghi chú</th></tr></thead><tbody><tr><td>Vòng quay Ngọc Cường Hóa</td><td>15 Points</td><td>Khu vực Donate</td></tr><tr><td>Hòm Đôi Cánh</td><td>Chìa Đôi Cánh</td><td>Khu vực Donate</td></tr><tr><td>Hòm Quá Khứ</td><td>Chìa Quá Khứ</td><td>Nguồn: Top Donate</td></tr><tr><td>Hòm Sắc Màu</td><td>20 Points (20p)</td><td>Khu vực Donate</td></tr><tr><td>Hòm Nạp Thẻ</td><td>Chìa Nạp Thẻ</td><td>Nguồn: Donate x0kđ nhận x chìa (VD: 50k = 5 chìa)</td></tr><tr><td>Vòng quay Vũ Trụ</td><td>Chìa Vũ Trụ</td><td>Khu vực Donate</td></tr><tr><td>Vòng quay Quỷ Dữ</td><td>Chìa Quỷ Dữ</td><td>Khu vực Donate</td></tr></tbody></table></div><h3 id="sec-11-13-58" class="heading level-2"><span class="h-num">11.13</span><span>Custom Enchantment (/Ce)</span></h3><p class="para">Danh sách 5 loại mở bằng XP qua /Ce và Fabled tại /warp donate.</p><div class="table-card"><table><thead><tr><th>Loại CE</th><th>Chi phí / Nguồn</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Simple</td><td>5.000 XP</td><td>Mở qua /Ce</td></tr><tr><td>Unique</td><td>12.500 XP</td><td>Mở qua /Ce</td></tr><tr><td>Elite</td><td>19.500 XP</td><td>Mở qua /Ce</td></tr><tr><td>Ultimate</td><td>27.500 XP</td><td>Mở qua /Ce</td></tr><tr><td>Legendary</td><td>45.000 XP</td><td>Mở qua /Ce</td></tr><tr><td>Fabled</td><td>Kiếm ở /warp donate</td><td>Không mở bằng XP qua /Ce</td></tr></tbody></table></div><h3 id="sec-11-14-59" class="heading level-2"><span class="h-num">11.14</span><span>Hệ Thống Rank &amp; Giá Rank (/Rank, /shoprank)</span></h3><p class="para">Lưu ý: Từ rank Legend trở lên cần mua rank Plus; để ra/mở Mythic cần có Legend.</p><div class="table-card"><table><thead><tr><th>Rank</th><th>Giá</th><th>Thời hạn</th><th>Quyền lợi chính</th></tr></thead><tbody><tr><td>SEED</td><td>300.000$</td><td>1 tháng (mua dồn được)</td><td>/pv [2], /nhà [3], /ah sell [5], /trash</td></tr><tr><td>BLOOM</td><td>1.000.000$</td><td>1 tháng (mua dồn được)</td><td>/pv [3], /nhà [4], /ah sell [7], /trash</td></tr><tr><td>BLOSSOM</td><td>3.000.000$</td><td>1 tháng (mua dồn được)</td><td>/pv [4], /nhà [5], /ah sell [10], /trash</td></tr><tr><td>KING</td><td>29 Points</td><td>1 tháng</td><td>/pv [7], /nhà [7], /ah sell [15], Kit Donate, AFK Time Donate, Điểm danh Plus, Chat Color: Green</td></tr><tr><td>PLUS</td><td>79 Points</td><td>1 tháng</td><td>/pv [15], /nhà [10], /ah sell [20], Veinminer 3, Kit Donate, AFK Time Donate, Items Mythic, Điểm danh Plus, Chat Color: Yellow | Green</td></tr><tr><td>LEGENDARY</td><td>5 Points</td><td>1 ngày</td><td>Full Permission [PLUS], /hat, /ec, /anvil, /wb, /fix, +15% giá bán /sellgui &amp; spawner</td></tr><tr><td>MYTHIC</td><td>9 Points</td><td>1 ngày</td><td>Full Permission [LEGENDARY], /pv [20], /nhà [20], /ah sell [30], /ptime, /pweather, Chat Color: All, Bay miễn phí trên world, +25% giá bán /sellgui &amp; spawner</td></tr></tbody></table></div><h3 id="sec-11-15-60" class="heading level-2"><span class="h-num">11.15</span><span>Cửa Hàng Buff (/shopbuff)</span></h3><p class="para">Lưu ý: Bỏ ghi chú mua rank vĩnh viễn; áp dụng điều kiện mua rank PLUS trở lên cho quyền dùng đồ donate.</p><div class="table-card"><table><thead><tr><th>Quyền / Buff</th><th>Chi phí</th><th>Thời hạn</th><th>Tính năng &amp; Ghi chú</th></tr></thead><tbody><tr><td>Quyền Đào Nhanh [Veinminer]</td><td>30.000 Money</td><td>60 phút (mua dồn được)</td><td>Đào quặng &amp; gỗ hàng loạt</td></tr><tr><td>Quyền Dùng Đồ Donate</td><td>3 Points</td><td>1 ngày (mua dồn được)</td><td>Sử dụng tất cả trang bị donate (điều kiện: mua rank PLUS trở lên)</td></tr><tr><td>Quyền Sửa Đồ (/fix)</td><td>5.000 Money</td><td>1 phút (mua dồn được)</td><td>Sửa hồi phục độ bền trang bị</td></tr><tr><td>Quyền Bay (/fly)</td><td>1 Point</td><td>4 tiếng (mua dồn được)</td><td>Bay trên thế giới (hoặc có rank MYTHIC / kit bay)</td></tr></tbody></table></div><h2 id="sec-12-61" class="heading level-1"><span class="h-num">12</span><span>NỘI QUY &amp; LUẬT MÁY CHỦ (cập nhật 26/5)</span></h2><div class="notice notice-danger">CẢNH BÁO: Người vi phạm các quy định dưới đây sẽ bị BAN 100 NĂM.</div><h3 id="sec-12-1-62" class="heading level-2"><span class="h-num">12.1</span><span>Luật xã hội</span></h3><p class="para">Cấm toxic, tạo drama, chửi nhau trong server và trong nhóm cộng đồng.</p><p class="para">Cấm spam link, gửi ảnh chứa IP server khác hoặc ảnh có ý định quảng bá server.</p><p class="para">Cấm toxic, chửi bới server, chửi các thành viên, Helper, Leader, Admin.</p><p class="para">Giữ thái độ hòa đồng, vui vẻ, thân thiện với tất cả mọi người.</p><h3 id="sec-12-2-63" class="heading level-2"><span class="h-num">12.2</span><span>Luật server</span></h3><p class="para">Cấm hack, mod, dupe, AutoClick, mọi mod ảnh hưởng đến game, đặt block tốc độ cao (speed), v.v.</p><p class="para">Cấm phá nhà người khác ngay cả khi họ không claim.</p><p class="para">Cấm xây lava cast, đổ nước/lava số lượng lớn trên không trung hoặc trải thành một dãy dài.</p><p class="para">Không nên trust người khác (nếu bị phá, Admin sẽ không can thiệp).</p><p class="para">Cấm thay đổi kết cấu nhà, base của người khác khi chưa được phép.</p><p class="para">Hạn chế bật PvP ở thế giới thường.</p><p class="para">Không được phép xây các máy gây lag, máy dupe đồ.</p><h3 id="sec-12-3-64" class="heading level-2"><span class="h-num">12.3</span><span>Lưu ý khác</span></h3><p class="para">Bảo mật tài khoản: Không chia sẻ mật khẩu cho bất kì ai. Khuyến khích liên kết thêm email để dễ dàng xử lý khi quên mật khẩu.</p><p class="para">Chính sách đền bù: Admin chỉ đền đồ khi mất cả túi đồ; không đền cho trường hợp làm hỏng vật phẩm khi AFK farm hoặc tự làm mất do vứt đồ đi.</p>
+<footer class="foot">
+        Bản quyền thuộc về CongDuc107 — CherryMC Network (cherrymc.asia) • v0.85
+      </footer>
+    </main>
+  </div>
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById("themeToggle");
+    const saved = localStorage.getItem("cherrymc_liquid_theme") || "light";
+    root.setAttribute("data-theme", saved);
+    btn.textContent = saved === "dark" ? "Giao diện: Tối" : "Giao diện: Sáng";
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("cherrymc_liquid_theme", next);
+      btn.textContent = next === "dark" ? "Giao diện: Tối" : "Giao diện: Sáng";
+    });
+    const q = document.getElementById("q");
+    q.addEventListener("input", () => {
+      const val = q.value.trim().toLowerCase();
+      document.querySelectorAll(".nav-link").forEach(a => a.classList.toggle("hide", val && !a.textContent.toLowerCase().includes(val)));
+      document.querySelectorAll("tbody tr").forEach(tr => tr.classList.toggle("hide", val && !tr.textContent.toLowerCase().includes(val)));
+    });
+
+
+    function updateClock() {
+      const el = document.getElementById("liveClock");
+      if (!el) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+      const timeStr = now.toLocaleTimeString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+      el.textContent = `${dateStr} • ${timeStr}`;
+    }
+
+    const menuBtn = document.getElementById("menuToggle");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+    function toggleMenu() {
+      if (isMobile()) {
+        const open = document.body.classList.toggle("nav-open");
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      } else {
+        const collapsed = document.body.classList.toggle("nav-collapsed");
+        menuBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      }
+    }
+    if (menuBtn) menuBtn.addEventListener("click", toggleMenu);
+    if (backdrop) backdrop.addEventListener("click", () => {
+      document.body.classList.remove("nav-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
+    document.querySelectorAll(".drawer .nav-link").forEach(a => {
+      a.addEventListener("click", () => {
+        if (isMobile()) {
+          document.body.classList.remove("nav-open");
+          menuBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    });
+
+    
+    // C418-inspired ambient synth player (Web Audio API, no external MP3 needed)
+    const C418_TRACKS = {
+      subwoofer: [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66],
+      sweden:    [392.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63, 392.00],
+      mice:      [293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63],
+      wet:       [329.63, 392.00, 493.88, 659.25, 587.33, 493.88, 392.00, 440.00]
+    };
+    let audioCtx = null, musicTimer = null, musicPlaying = false, noteIdx = 0;
+    const tDesk = document.getElementById("musicToggle");
+    const sDesk = document.getElementById("musicTrack");
+    const tMob  = document.getElementById("musicToggleMob");
+    const sMob  = document.getElementById("musicTrackMob");
+
+    function syncMusicUI() {
+      const label = musicPlaying ? "Nhạc: Bật" : "Nhạc: Tắt";
+      if (tDesk) tDesk.textContent = label;
+      if (tMob)  tMob.textContent = label;
+    }
+    function playAmbientNote(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 2.6);
+    }
+    function startMusic() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      musicPlaying = true;
+      syncMusicUI();
+      clearInterval(musicTimer);
+      const trackName = (sDesk && sDesk.value) || "subwoofer";
+      const notes = C418_TRACKS[trackName] || C418_TRACKS.subwoofer;
+      playAmbientNote(notes[noteIdx % notes.length]);
+      noteIdx++;
+      musicTimer = setInterval(() => {
+        const curTrack = (sDesk && sDesk.value) || "subwoofer";
+        const curNotes = C418_TRACKS[curTrack] || C418_TRACKS.subwoofer;
+        playAmbientNote(curNotes[noteIdx % curNotes.length]);
+        noteIdx++;
+      }, 1700);
+    }
+    function stopMusic() {
+      musicPlaying = false;
+      clearInterval(musicTimer);
+      syncMusicUI();
+    }
+    function toggleMusic() {
+      if (musicPlaying) stopMusic(); else startMusic();
+    }
+    function changeTrack(val) {
+      if (sDesk) sDesk.value = val;
+      if (sMob)  sMob.value = val;
+      noteIdx = 0;
+      if (musicPlaying) startMusic();
+    }
+    if (tDesk) tDesk.addEventListener("click", toggleMusic);
+    if (tMob)  tMob.addEventListener("click", toggleMusic);
+    if (sDesk) sDesk.addEventListener("change", e => changeTrack(e.target.value));
+    if (sMob)  sMob.addEventListener("change", e => changeTrack(e.target.value));
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
