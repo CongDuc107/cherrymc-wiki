@@ -680,11 +680,18 @@
       <span>CherryMC Wiki</span>
     </div>
     <div class="toolbar">
-      <input id="q" class="search" type="search" placeholder="Tìm nhanh lệnh, boss, warp..." />
-      <span id="liveClock" class="live-clock" title="Giờ Việt Nam (GMT+7)">--:--:--</span>
-      <button id="themeToggle" class="theme-btn" type="button">Giao diện: Sáng</button>
-    </div>
-  </header>
+        <input id="q" class="search" type="search" placeholder="Tìm nhanh lệnh, boss, warp..." />
+        <span id="liveClock" class="live-clock" title="Giờ Việt Nam (GMT+7)">--:--:--</span>
+        <button id="onlineBadge" type="button" style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:16px;border:1px solid rgba(52,211,153,0.45);background:rgba(16,185,129,0.16);color:#ecfdf5;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.15;">
+        <span id="onlineDot" style="width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:0 0 auto;"></span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;">
+          <span id="onlineText">...</span>
+          <span id="onlineUpdated" style="font-size:10px;font-weight:500;opacity:0.85;">--:--</span>
+        </span>
+      </button>
+        <button id="themeToggle" class="theme-btn" type="button">Giao diện: Sáng</button>
+      </div>
+    </header>
   <div class="shell">
     <div id="drawerBackdrop" class="drawer-backdrop"></div>
     <aside class="drawer">
@@ -844,6 +851,64 @@
 
     updateClock();
     setInterval(updateClock, 1000);
+    (function () {
+  async function syncOnline() {
+    const dot = document.getElementById('onlineDot');
+    const text = document.getElementById('onlineText');
+    if (!dot || !text) return;
+    try {
+      const r = await fetch('https://api.mcsrvstat.us/3/cherrymc.asia', { cache: 'no-store' });
+      const d = await r.json();
+      if (d.online) {
+      const cur = d.players?.online ?? 0;
+      dot.style.background = '#34d399';
+      text.textContent = `online: ${cur}`;
+      window.__cherryLastOnline = {
+        online: true,
+        cur,
+        version: d.version || 'N/A',
+        players: Array.isArray(d.players?.list) ? d.players.list : [],
+        updatedAt: new Date().toLocaleString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          timeZone: 'Asia/Ho_Chi_Minh'
+        })
+      };
+    const updatedEl = document.getElementById('onlineUpdated');
+    const hhmm = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' });
+    if (updatedEl) updatedEl.textContent = `cập nhật lúc ${hhmm}`;
+    } else {
+    dot.style.background = '#f87171';
+    text.textContent = 'Offline';
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' });
+    const dateStr = now.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+    const updatedEl = document.getElementById('onlineUpdated');
+    if (updatedEl) updatedEl.textContent = `cập nhật lúc ${timeStr}`;
+    window.__cherryLastOnline = {
+      online: false,
+      cur: 0,
+      version: '--',
+      players: [],
+      updatedAt: `${dateStr} ${timeStr}`
+    };
+  }
+} catch {
+  dot.style.background = '#f87171';
+  text.textContent = 'Lỗi';
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' });
+  const dateStr = now.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+  const updatedEl = document.getElementById('onlineUpdated');
+  if (updatedEl) updatedEl.textContent = `lỗi lúc ${timeStr}`;
+}
+}
+syncOnline();
+setInterval(syncOnline, 30000);
+})();
   </script>
 </body>
 </html>
