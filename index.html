@@ -779,7 +779,7 @@
 
 <footer class="foot">
         Bản quyền thuộc về CongDuc107 — CherryMC Network (cherrymc.asia) • v0.91<br>
-        <span style="opacity:0.85;">Cập nhật lúc: <strong>16:57 — ngày 26/12/2026</strong></span>
+        <span id="last-updated" style="opacity:0.85;">Cập nhật lúc: <strong>16:57</strong> — <strong>ngày 26/12/2026</strong></span>
       </footer>
     </main>
   </div>
@@ -910,5 +910,37 @@ syncOnline();
 setInterval(syncOnline, 60000);
 })();
   </script>
+
+  <script>
+    (async () => {
+      const el = document.getElementById("last-updated");
+      if (!el) return;
+
+      try {
+        const url = "https://api.github.com/repos/CongDuc107/cherrymc-wiki/commits?path=index.html&per_page=1";
+        const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) return;
+
+        const data = await res.json();
+        const iso = data?.[0]?.commit?.committer?.date;
+        if (!iso) return;
+
+        const d = new Date(iso);
+        const parts = new Intl.DateTimeFormat("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+          hour: "2-digit",
+          minute: "2-digit",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour12: false
+        }).formatToParts(d);
+
+        const get = (t) => parts.find((p) => p.type === t)?.value ?? "";
+        el.innerHTML = `Cập nhật lúc: <strong>${get("hour")}:${get("minute")}</strong> — <strong>ngày ${get("day")}/${get("month")}/${get("year")}</strong>`;
+      } catch (_) {}
+    })();
+  </script>
+</body>
 </body>
 </html>
